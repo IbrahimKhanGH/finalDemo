@@ -8,7 +8,6 @@ import ShipmentMap from "./Components/ShipmentMap";
 import Recommendations from "./Components/Recommendations";
 import ChainOfCustody from "./Components/ChainofCustody";
 
-
 // Default statistics
 const defaultStats = {
   totalValue: 0,
@@ -28,7 +27,7 @@ const determineShipmentStatus = (shipment) => {
   return "Not Started";
 };
 
-// Filtering function
+// In Dashboard.jsx
 const filterShipments = (shipments, searchTerm, filterType) => {
   if (!Array.isArray(shipments)) {
     console.warn("Shipments is not an array:", shipments);
@@ -40,7 +39,6 @@ const filterShipments = (shipments, searchTerm, filterType) => {
   if (searchTerm) {
     const searchLower = searchTerm.toLowerCase();
     filtered = filtered.filter((shipment) => {
-      const shipmentStatus = determineShipmentStatus(shipment).toLowerCase();
       const originState = shipment.origin?.state?.toLowerCase() || "";
       const destinationState = shipment.destination?.state?.toLowerCase() || "";
       const shipmentId = shipment.shipmentId.toLowerCase();
@@ -55,23 +53,17 @@ const filterShipments = (shipments, searchTerm, filterType) => {
 
   switch (filterType) {
     case "onTime":
-      return filtered.filter(
-        (s) => determineShipmentStatus(s) === "In Transit"
-      );
+      return filtered.filter((s) => s.status.onTime === true);
     case "delayed":
-      return filtered.filter(
-        (s) => determineShipmentStatus(s) === "Not Started"
-      );
+      return filtered.filter((s) => s.status.onTime === false);
     case "highRisk":
-      return filtered.filter((s) => determineShipmentStatus(s) === "Started");
+      return filtered.filter((s) => s.status.excursion === "High risk");
     case "mediumRisk":
-      return filtered.filter(
-        (s) => determineShipmentStatus(s) === "Medium risk"
-      );
+      return filtered.filter((s) => s.status.excursion === "Medium risk");
     case "lowRisk":
-      return filtered.filter((s) => determineShipmentStatus(s) === "Low risk");
+      return filtered.filter((s) => s.status.excursion === "none");
     case "detected":
-      return filtered.filter((s) => determineShipmentStatus(s) === "Detected");
+      return filtered.filter((s) => s.status.excursion === "Detected");
     default:
       return filtered;
   }
@@ -138,10 +130,9 @@ const calculateStats = (shipments) => {
   };
 };
 
-// ShipmentCard Component
 const ShipmentCard = ({ title, count, iconSrc, statusColor }) => {
   return (
-    <div className="flex flex-col self-stretch px-1.5 py-2 my-auto rounded-s border border-solid bg-neutral-100 border-zinc-300 border-opacity-90 min-h-[118px] w-[169px] relative">
+    <div className="flex flex-col self-stretch px-1.5 py-2 my-auto rounded-lg border border-solid bg-neutral-100 border-zinc-300 border-opacity-90 min-h-[118px] w-[169px] relative">
       <div className="flex justify-between items-start w-full">
         <span className="text-xs text-gray-600"># shipments</span>
         <img
@@ -187,20 +178,18 @@ const Dashboard = () => {
   }, [shipments, selectedShipment, selectShipment]);
 
   // Helper function to count shipments by status
+  // In Dashboard.jsx
+  // Helper function to count shipments by status
   const getShipmentCounts = () => {
     return {
-      highRisk: shipments.filter(
-        (s) => determineShipmentStatus(s) === "Started"
-      ).length,
-      mediumRisk: shipments.filter(
-        (s) => determineShipmentStatus(s) === "Medium risk"
-      ).length,
-      detected: shipments.filter(
-        (s) => determineShipmentStatus(s) === "Detected"
-      ).length,
+      highRisk: shipments.filter((s) => s.status.excursion === "High risk")
+        .length,
+      mediumRisk: shipments.filter((s) => s.status.excursion === "Medium risk")
+        .length,
+      detected: shipments.filter((s) => s.status.excursion === "Detected")
+        .length,
     };
   };
-
   //   if (loading) return <LoadingScreen isInitial={true} />;
   if (error) return <div className="text-red-500">Error: {error}</div>;
 
@@ -208,8 +197,9 @@ const Dashboard = () => {
   const stats = calculateStats(shipments);
 
   return (
-    <div className="grid grid-cols-12 gap-6 max-w-[1800px] mx-auto">
+    <div className="grid grid-cols-12 max-w-[1800px] mx-auto">
       {/* Sidebar */}
+      <div className="col-span-1"></div>
 
       {/* Left Side - Shipment List and Controls */}
       <div className="col-span-5 p-6">
@@ -294,7 +284,7 @@ const Dashboard = () => {
           </div>
 
           {/* Title */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 ml-1">
             <img
               loading="lazy"
               src="https://cdn.builder.io/api/v1/image/assets/TEMP/3d4dc6081b79006f61cb2ce7ee72151d93833ec5be047ec8bd422ea5b61419c5"
@@ -308,7 +298,7 @@ const Dashboard = () => {
         </div>
 
         {/* Shipment Stats */}
-        <div className="grid grid-cols-3 gap-3 mb-4">
+        <div className="grid grid-cols-3 gap-4 mb-8">
           <ShipmentCard
             title="High Risk"
             count={getShipmentCounts().highRisk}
@@ -324,8 +314,8 @@ const Dashboard = () => {
           <ShipmentCard
             title="Detected"
             count={getShipmentCounts().detected}
-            iconSrc="/icons/exclamation.svg"
-            statusColor="text-orange-600"
+            iconSrc="/icons/alert-circle.svg"
+            statusColor="text-purple-600"
           />
         </div>
 
@@ -351,7 +341,7 @@ const Dashboard = () => {
 
       {/* Right Side - Shipment Details */}
       <div className="col-span-6 p-6">
-        <div className="border border-neutral-400 rounded-lg p-4 space-y-6">
+        <div className="border border-neutral-900 rounded-s p-2 space-y-6">
           <div
             className={`transition-opacity duration-300 ease-in-out ${
               loading ? "opacity-50" : "opacity-100"

@@ -2,47 +2,23 @@
 
 import React from 'react';
 
-// Helper function to determine shipment status
-const determineShipmentStatus = (shipment) => {
-  if (shipment.isCompleted) return 'Completed';
-  if (shipment.isDeparted) return 'Departed';
-  if (shipment.isStarted) return 'Started';
-  return 'Not Started';
-};
-
 const getRecommendations = (shipment) => {
   if (!shipment) return [];
 
   const recommendations = [];
-  const status = determineShipmentStatus(shipment);
-
-  // Example Recommendations Based on Status
-  if (status === 'Started') {
+  
+  // For now, since all shipments are low risk/no excursion
+  if (shipment.status?.onTime) {
     recommendations.push({
-      priority: 'high',
-      message: 'Immediate attention required - Shipment has started.'
+      priority: 'low',
+      message: 'All shipments are on time.'
     });
-  }
-
-  if (status === 'Departed') {
+  } else {
     recommendations.push({
       priority: 'medium',
-      message: 'Monitor closely - Shipment has departed.'
+      message: 'Shipment may be delayed - Check delivery schedule.'
     });
   }
-
-  if (status === 'Not Started') {
-    recommendations.push({
-      priority: 'medium',
-      message: 'Shipment is not started - Consider initiating.'
-    });
-  }
-
-  // Hardcoded Recommendation for Demonstration
-  recommendations.push({
-    priority: 'low',
-    message: 'All shipments are on time.'
-  });
 
   return recommendations;
 };
@@ -53,7 +29,7 @@ const Recommendations = ({ shipment }) => {
   return (
     <div className="flex z-0 flex-col w-full max-w-[685px] space-y-6">
       {/* Header */}
-      <div className="text-lg font-bold text-blue-400">
+      <div className="text-lg font-bold text-[#6391FF]">
         Recommendations
       </div>
 

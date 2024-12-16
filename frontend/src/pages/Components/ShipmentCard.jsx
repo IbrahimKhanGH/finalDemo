@@ -256,7 +256,7 @@ const ShipmentCard = ({ shipment, onSelect, isSelected }) => {
               className="object-contain w-10 aspect-[2.87]"
               alt="Truck icon"
             />
-            <div className="mt-1.5 w-[200px] border-2 border-green-600 border-solid min-h-[2px]" />
+            <div className="mt-1.5 w-[200px] rounded-xl border-2 border-green-600 border-solid min-h-[2px]" />
           </div>
         </div>
       </div>

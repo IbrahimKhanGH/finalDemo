@@ -50,7 +50,7 @@ const ShipmentOverview = ({ shipment }) => {
   
   return (
     <div className="flex flex-col h-full">
-      <div className="text-lg font-bold text-blue-400 mb-4">
+      <div className="text-lg font-bold text-[#6391FF] mb-4">
         Overview
       </div>
 

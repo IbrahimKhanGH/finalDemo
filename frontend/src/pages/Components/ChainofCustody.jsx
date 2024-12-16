@@ -59,7 +59,7 @@ const ChainOfCustody = ({ timeline = [] }) => {
   if (!timeline || !Array.isArray(timeline) || timeline.length === 0) {
     return (
       <div className="flex flex-col w-full max-w-[685px] space-y-4">
-        <div className="text-lg font-bold text-blue-400">Live Chain of Custody</div>
+        <div className="text-lg font-bold text-[#6391FF]">Live Chain of Custody</div>
         <div className="flex items-center justify-center h-32">
           <p className="text-sm text-neutral-600">No timeline data available</p>
         </div>
@@ -70,7 +70,7 @@ const ChainOfCustody = ({ timeline = [] }) => {
   return (
     <div className="flex flex-col w-full max-w-[685px] space-y-1">
       {/* Header */}
-      <div className="text-lg font-bold text-blue-400">
+      <div className="text-lg font-bold text-[#6391FF]">
         Live Chain of Custody
       </div>
       
