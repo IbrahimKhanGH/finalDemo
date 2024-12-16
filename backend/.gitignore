@@ -34,3 +34,5 @@ coverage/
 
 # Node modules
 node_modules/
+
+.env
