@@ -133,7 +133,7 @@ const calculateStats = (shipments) => {
 
 const ShipmentCard = ({ title, count, iconSrc, statusColor }) => {
   return (
-    <div className="flex flex-col self-stretch px-1.5 py-2 my-auto rounded-lg border border-solid bg-neutral-100 border-zinc-300 border-opacity-90 min-h-[118px] w-[169px] relative">
+    <div className="flex flex-col self-stretch px-1.5 py-1.5 my-auto rounded-lg border border-solid bg-neutral-100 border-zinc-300 border-opacity-90 min-h-[118px] w-[169px] relative">
       <div className="flex justify-between items-start w-full">
         <span className="text-xs text-gray-600"># shipments</span>
         <img
@@ -291,7 +291,7 @@ const Dashboard = () => {
         </div>
 
         {/* Main Grid Layout */}
-        <div className="grid grid-cols-11">
+        <div className="grid grid-cols-11 bg-white">
           {/* Left Side - Shipment List and Controls */}
           <div className="col-span-5 p-2 ml-4">
             {/* Title */}
@@ -308,7 +308,7 @@ const Dashboard = () => {
             </div>
 
             {/* Shipment Stats */}
-            <div className="grid grid-cols-3 gap-4 mb-8">
+            <div className="grid grid-cols-3 gap-4 mb-12">
               <ShipmentCard
                 title="High Risk"
                 count={getShipmentCounts().highRisk}

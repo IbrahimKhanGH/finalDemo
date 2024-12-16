@@ -27,10 +27,10 @@ const Recommendations = ({ shipment }) => {
   const recommendations = getRecommendations(shipment);
 
   return (
-    <div className="flex z-0 flex-col w-full max-w-[685px] space-y-6">
+    <div className="flex z-0 flex-col w-full max-w-[685px] space-y-2">
       {/* Header */}
       <div className="text-lg font-bold text-[#6391FF]">
-        Recommendations
+        AI Recommendations
       </div>
 
       {/* Content */}

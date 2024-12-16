@@ -16,22 +16,54 @@ const getBatteryStatus = () => {
   const batteryLevel = shipment?.deviceStatus?.batteryLevel;
   return {
     text: batteryLevel != null ? `${batteryLevel}` : "Battery N/A",
-    type: "battery"
+    type: "battery",
   };
 };
 
 // StatusBadge Component
 const StatusBadge = ({ text, type, color }) => {
+  // Helper function to get background and border colors
+  const getColorClasses = (color) => {
+    switch (color) {
+      case 'red': 
+        return {
+          bg: 'bg-red-100',
+          border: 'border-red-600',
+          text: 'text-red-600'
+        };
+      case 'yellow':
+        return {
+          bg: 'bg-yellow-100',
+          border: 'border-yellow-600',
+          text: 'text-yellow-600'
+        };
+      case 'green':
+        return {
+          bg: 'bg-green-100',
+          border: 'border-green-600',
+          text: 'text-green-600'
+        };
+      default:
+        return {
+          bg: 'bg-gray-100',
+          border: 'border-gray-600',
+          text: 'text-gray-600'
+        };
+    }
+  };
+
   // Special handling for battery percentage
   if (type === "battery" && text !== "Battery N/A") {
     const percentage = parseFloat(text);
     const batteryColor = getBatteryColor(percentage);
     const formattedText = `${Math.round(percentage)}%`;
+    const colorClasses = getColorClasses(batteryColor);
 
     return (
       <div className="flex flex-col self-stretch my-auto rounded-xl w-[90px]">
         <div
-          className={`px-2 py-1 bg-${batteryColor}-100 rounded-xl border border-${batteryColor}-600 text-${batteryColor}-600 text-[9px] text-center whitespace-nowrap`}
+          className={`px-2 py-1 rounded-xl border ${colorClasses.bg} ${colorClasses.border} ${colorClasses.text}
+          text-[9px] text-center whitespace-nowrap`}
         >
           {formattedText}
         </div>
@@ -40,10 +72,12 @@ const StatusBadge = ({ text, type, color }) => {
   }
 
   // Default badge rendering for non-battery badges
+  const colorClasses = getColorClasses(color);
   return (
     <div className="flex flex-col self-stretch my-auto rounded-xl w-[90px]">
       <div
-        className={`px-2 py-1 bg-${color}-100 rounded-xl border border-${color}-600 text-${color}-600 text-[9px] text-center whitespace-nowrap`}
+        className={`px-2 py-1 rounded-xl border ${colorClasses.bg} ${colorClasses.border} ${colorClasses.text}
+        text-[9px] text-center whitespace-nowrap`}
       >
         {text}
       </div>
@@ -52,7 +86,13 @@ const StatusBadge = ({ text, type, color }) => {
 };
 
 // ShipmentDetails Component
-const ShipmentDetails = ({ label, location, timestamp, isOrigin, originPostalCode }) => {
+const ShipmentDetails = ({
+  label,
+  location,
+  timestamp,
+  isOrigin,
+  originPostalCode,
+}) => {
   const formatLocation = (location, fallbackPostalCode = "") => {
     if (!location) return "Unknown";
     if (typeof location === "object") {
@@ -79,14 +119,16 @@ const ShipmentDetails = ({ label, location, timestamp, isOrigin, originPostalCod
       });
       return `${dateStr} at ${timeStr}`;
     } catch (error) {
-      console.error('Error formatting timestamp:', error);
+      console.error("Error formatting timestamp:", error);
       return "N/A";
     }
   };
 
   return (
     <div className="flex items-start">
-      <div className="text-[10px] font-bold text-black min-w-[70px]">{label}</div>
+      <div className="text-[10px] font-bold text-black min-w-[70px]">
+        {label}
+      </div>
       <div className="flex flex-col text-neutral-500">
         <div className="text-[9px] flex items-center">
           <span className="min-w-[50px]">
@@ -167,7 +209,7 @@ const ShipmentCard = ({ shipment, onSelect, isSelected }) => {
   // Helper function to determine shipment status
   const getShipmentStatus = () => {
     if (!shipment) return { text: "Unknown", color: "gray" };
-    
+
     // Add your status logic based on shipment data
     if (shipment.status?.excursion === "High risk") {
       return { text: "High Risk", color: "red" };
@@ -182,7 +224,7 @@ const ShipmentCard = ({ shipment, onSelect, isSelected }) => {
     const batteryLevel = shipment?.deviceStatus?.batteryLevel;
     return {
       text: batteryLevel != null ? `${batteryLevel}` : "Battery N/A",
-      type: "battery"
+      type: "battery",
     };
   };
 
@@ -191,14 +233,14 @@ const ShipmentCard = ({ shipment, onSelect, isSelected }) => {
     if (shipment.isCompleted) {
       return {
         text: "Delivered",
-        color: "green"
+        color: "green",
       };
     }
-    
+
     const isOnTime = shipment.status?.onTime;
     return {
       text: isOnTime ? "On Time" : "Delayed",
-      color: isOnTime ? "green" : "red"
+      color: isOnTime ? "green" : "red",
     };
   };
 
@@ -206,14 +248,18 @@ const ShipmentCard = ({ shipment, onSelect, isSelected }) => {
   const statusBadges = [
     getShipmentStatus(),
     getBatteryStatus(),
-    getDeliveryStatus()
+    getDeliveryStatus(),
   ];
 
   return (
     <div
       onClick={() => onSelect(shipment)}
-      className={`w-full flex flex-col px-2.5 py-2 rounded-xl border border-solid 
-        ${isSelected ? "bg-neutral-100 border-neutral-400 shadow-lg" : "bg-neutral-100 border-zinc-300 border-opacity-100"} 
+      className={`w-full flex flex-col px-2 py-1 rounded-xl border border-solid 
+        ${
+          isSelected
+            ? "bg-neutral-100 border-neutral-400 shadow-lg"
+            : "bg-neutral-100 border-zinc-300 border-opacity-100"
+        } 
         transition-all duration-200 cursor-pointer`}
     >
       <div className="flex justify-between items-center w-full">
@@ -243,20 +289,20 @@ const ShipmentCard = ({ shipment, onSelect, isSelected }) => {
         </div>
 
         {/* Right Side - Status Badges and Icon */}
-        <div className="flex flex-col self-stretch my-auto w-[250px]">
-          <div className="flex gap-2 items-center justify-center w-[200px] mx-auto">
+        <div className="flex flex-col self-stretch my-auto w-[220px] ml-auto">
+          <div className="flex gap-2 items-center justify-center w-[220px] ml-auto mr-8">
             {statusBadges.map((badge, index) => (
               <StatusBadge key={index} {...badge} />
             ))}
           </div>
-          <div className="flex flex-col mt-4 items-center">
+          <div className="flex flex-col mt-4 items-center ml-auto mr-8">
             <img
               loading="lazy"
               src="/truck.png"
               className="object-contain w-10 aspect-[2.87]"
               alt="Truck icon"
             />
-            <div className="mt-1.5 w-[200px] rounded-xl border-2 border-green-600 border-solid min-h-[2px]" />
+            <div className="mt-1.5 w-[220px] rounded-xl border-[1.5px] border-green-600 border-solid min-h-[2px]" />
           </div>
         </div>
       </div>
