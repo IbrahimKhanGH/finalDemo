@@ -330,7 +330,7 @@ const Dashboard = () => {
             </div>
 
             {/* Active Shipments Counter */}
-            <div className="flex items-center gap-2 mb-4 ml-6">
+            <div className="flex items-center gap-2 mb-3   ml-2">
               <span className="text-base font-bold text-[#514D4D]">
                 Active Shipments
               </span>
