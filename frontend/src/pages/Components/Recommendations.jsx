@@ -43,14 +43,32 @@ const Recommendations = ({ shipment }) => {
           recommendations.map((rec, index) => (
             <div
               key={index}
-              className="flex items-start gap-4 p-4 rounded-lg bg-neutral-100"
+              className="flex items-center gap-4 p-2 rounded-lg bg-neutral-100"
             >
               <div className={`flex-shrink-0 ${rec.priority === 'high' ? 'text-red-600' : rec.priority === 'medium' ? 'text-yellow-600' : 'text-green-600'}`}>
-                {rec.priority === 'high' && '🔥'}
-                {rec.priority === 'medium' && '⚠️'}
-                {rec.priority === 'low' && '✅'}
+                {rec.priority === 'high' && (
+                  <img 
+                    src="/icons/exclamation-triangle.svg" 
+                    alt="High Priority" 
+                    className="w-5 h-5"
+                  />
+                )}
+                {rec.priority === 'medium' && (
+                  <img 
+                    src="/icons/exclamation-circle.svg" 
+                    alt="Medium Priority" 
+                    className="w-5 h-5"
+                  />
+                )}
+                {rec.priority === 'low' && (
+                  <img 
+                    src="/check.png" 
+                    alt="Low Priority" 
+                    className="w-5 h-5"
+                  />
+                )}
               </div>
-              <div className="flex-1">
+              <div className="flex-1 flex items-center">
                 <p className="text-xs text-neutral-600">
                   {rec.message}
                 </p>

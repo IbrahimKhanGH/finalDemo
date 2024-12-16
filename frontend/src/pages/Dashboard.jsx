@@ -364,7 +364,7 @@ const Dashboard = () => {
                       <div className="flex-1 transition-all duration-300 ease-in-out">
                         <ShipmentOverview shipment={selectedShipment} />
                       </div>
-                      <div className="w-[400px] h-full transition-all duration-300 ease-in-out">
+                      <div className="w-[250px] h-full transition-all duration-300 ease-in-out">
                         <ShipmentMap shipment={selectedShipment} />
                       </div>
                     </div>
