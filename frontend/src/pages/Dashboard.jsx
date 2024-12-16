@@ -7,6 +7,7 @@ import ShipmentOverview from "./Components/ShipmentOverview";
 import ShipmentMap from "./Components/ShipmentMap";
 import Recommendations from "./Components/Recommendations";
 import ChainOfCustody from "./Components/ChainofCustody";
+import SideNavigation from "./Components/SideNavigation";
 
 // Default statistics
 const defaultStats = {
@@ -197,15 +198,17 @@ const Dashboard = () => {
   const stats = calculateStats(shipments);
 
   return (
-    <div className="grid grid-cols-12 max-w-[1800px] mx-auto">
+    <div className="flex">
       {/* Sidebar */}
-      <div className="col-span-1"></div>
+      <div className="flex-shrink-0">
+        <SideNavigation />
+      </div>
 
-      {/* Left Side - Shipment List and Controls */}
-      <div className="col-span-5 p-6">
-        {/* Search and Filter Section with Title */}
-        <div className="w-full mb-4">
-          <div className="flex gap-5 self-start text-xs mb-6">
+      {/* Main Content Area */}
+      <div className="flex-1">
+        {/* Top Search and Filter Bar */}
+        <div className="flex justify-between px-6 py-4">
+          <div className="flex gap-5 self-start text-xs">
             <div className="flex gap-1.5 p-2 rounded-xl bg-neutral-100 shadow-sm hover:shadow-md transition-shadow duration-200">
               <img
                 loading="lazy"
@@ -282,107 +285,116 @@ const Dashboard = () => {
               )}
             </div>
           </div>
-
-          {/* Title */}
-          <div className="flex items-center gap-1.5 ml-1">
-            <img
-              loading="lazy"
-              src="https://cdn.builder.io/api/v1/image/assets/TEMP/3d4dc6081b79006f61cb2ce7ee72151d93833ec5be047ec8bd422ea5b61419c5"
-              alt=""
-              className="object-contain w-[13px] aspect-[1.63]"
-            />
-            <span className="text-lg font-bold">
-              Live shipments requiring your attention
-            </span>
+          <div className="flex gap-4">
+            {/* Right side components */}
           </div>
         </div>
 
-        {/* Shipment Stats */}
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          <ShipmentCard
-            title="High Risk"
-            count={getShipmentCounts().highRisk}
-            iconSrc="/icons/exclamation-triangle.svg"
-            statusColor="text-red-600"
-          />
-          <ShipmentCard
-            title="Medium Risk"
-            count={getShipmentCounts().mediumRisk}
-            iconSrc="/icons/exclamation-circle.svg"
-            statusColor="text-yellow-600"
-          />
-          <ShipmentCard
-            title="Detected"
-            count={getShipmentCounts().detected}
-            iconSrc="/icons/alert-circle.svg"
-            statusColor="text-purple-600"
-          />
-        </div>
+        {/* Main Grid Layout */}
+        <div className="grid grid-cols-11">
+          {/* Left Side - Shipment List and Controls */}
+          <div className="col-span-5 p-2 ml-4">
+            {/* Title */}
+            <div className="flex items-center gap-1.5 ml-1 mb-4">
+              <img
+                loading="lazy"
+                src="https://cdn.builder.io/api/v1/image/assets/TEMP/3d4dc6081b79006f61cb2ce7ee72151d93833ec5be047ec8bd422ea5b61419c5"
+                alt=""
+                className="object-contain w-[13px] aspect-[1.63]"
+              />
+              <span className="text-lg font-bold">
+                Live shipments requiring your attention
+              </span>
+            </div>
 
-        {/* Active Shipments Counter */}
-        <div className="flex items-center gap-2 mb-4 ml-6">
-          <span className="text-base font-bold text-[#514D4D]">
-            Active Shipments
-          </span>
-          <span className="text-sm text-[#514D4D]">
-            ({filteredShipments.length} shipments)
-          </span>
-        </div>
+            {/* Shipment Stats */}
+            <div className="grid grid-cols-3 gap-4 mb-8">
+              <ShipmentCard
+                title="High Risk"
+                count={getShipmentCounts().highRisk}
+                iconSrc="/icons/exclamation-triangle.svg"
+                statusColor="text-red-600"
+              />
+              <ShipmentCard
+                title="Medium Risk"
+                count={getShipmentCounts().mediumRisk}
+                iconSrc="/icons/exclamation-circle.svg"
+                statusColor="text-yellow-600"
+              />
+              <ShipmentCard
+                title="Detected"
+                count={getShipmentCounts().detected}
+                iconSrc="/icons/alert-circle.svg"
+                statusColor="text-purple-600"
+              />
+            </div>
 
-        {/* Shipment List */}
-        <div className="w-full">
-          <ShipmentList
-            shipments={filteredShipments}
-            selectedShipment={selectedShipment}
-            onShipmentSelect={selectShipment}
-          />
-        </div>
-      </div>
+            {/* Active Shipments Counter */}
+            <div className="flex items-center gap-2 mb-4 ml-6">
+              <span className="text-base font-bold text-[#514D4D]">
+                Active Shipments
+              </span>
+              <span className="text-sm text-[#514D4D]">
+                ({filteredShipments.length} shipments)
+              </span>
+            </div>
 
-      {/* Right Side - Shipment Details */}
-      <div className="col-span-6 p-6">
-        <div className="border border-neutral-900 rounded-s p-2 space-y-6">
-          <div
-            className={`transition-opacity duration-300 ease-in-out ${
-              loading ? "opacity-50" : "opacity-100"
-            }`}
-          >
-            {selectedShipment ? (
-              <>
-                {/* Map and Overview Row */}
-                <div className="flex gap-6 h-[400px]">
-                  <div className="flex-1 transition-all duration-300 ease-in-out">
-                    <ShipmentOverview shipment={selectedShipment} />
+            {/* Shipment List */}
+            <div className="w-full">
+              <ShipmentList
+                shipments={filteredShipments}
+                selectedShipment={selectedShipment}
+                onShipmentSelect={selectShipment}
+              />
+            </div>
+          </div>
+
+          {/* Right Side - Shipment Details */}
+          <div className="col-span-6 p-2">
+            <div className="border border-neutral-900 rounded-s p-2 space-y-6">
+              <div
+                className={`transition-opacity duration-300 ease-in-out ${
+                  loading ? "opacity-50" : "opacity-100"
+                }`}
+              >
+                {selectedShipment ? (
+                  <>
+                    {/* Map and Overview Row */}
+                    <div className="flex gap-6 h-[400px]">
+                      <div className="flex-1 transition-all duration-300 ease-in-out">
+                        <ShipmentOverview shipment={selectedShipment} />
+                      </div>
+                      <div className="w-[400px] h-full transition-all duration-300 ease-in-out">
+                        <ShipmentMap shipment={selectedShipment} />
+                      </div>
+                    </div>
+
+                    {/* Bottom Border */}
+                    <div className="h-px bg-neutral-600/50 w-full mt-4" />
+
+                    {/* Recommendations */}
+                    <div className="transition-all duration-300 ease-in-out">
+                      <Recommendations shipment={selectedShipment} />
+                    </div>
+
+                    {/* Chain of Custody */}
+                    <div className="transition-all duration-300 ease-in-out">
+                      <ChainOfCustody
+                        timeline={selectedShipment.chainOfCustody}
+                        onAddUpdate={() => {
+                          /* Add update handler */
+                        }}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex items-center justify-center h-[400px]">
+                    {/* <LoadingScreen /> */}
+                    loading...
                   </div>
-                  <div className="w-[400px] h-full transition-all duration-300 ease-in-out">
-                    <ShipmentMap shipment={selectedShipment} />
-                  </div>
-                </div>
-
-                {/* Bottom Border */}
-                <div className="h-px bg-neutral-600/50 w-full mt-4" />
-
-                {/* Recommendations */}
-                <div className="transition-all duration-300 ease-in-out">
-                  <Recommendations shipment={selectedShipment} />
-                </div>
-
-                {/* Chain of Custody */}
-                <div className="transition-all duration-300 ease-in-out">
-                  <ChainOfCustody
-                    timeline={selectedShipment.chainOfCustody}
-                    onAddUpdate={() => {
-                      /* Add update handler */
-                    }}
-                  />
-                </div>
-              </>
-            ) : (
-              <div className="flex items-center justify-center h-[400px]">
-                {/* <LoadingScreen /> */}
-                loading...
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>
