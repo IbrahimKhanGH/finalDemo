@@ -32,4 +32,5 @@ build/
 # Coverage directory used by testing tools
 coverage/
 
-# Ignore any other files or directories you want to exclude
+# Node modules
+node_modules/
