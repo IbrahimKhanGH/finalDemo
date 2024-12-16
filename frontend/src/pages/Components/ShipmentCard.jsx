@@ -1,0 +1,267 @@
+// src/components/Components/ShipmentCard.jsx
+
+import React from "react";
+import { PhoneIcon } from "@heroicons/react/24/solid";
+
+// Helper function to get battery color
+const getBatteryColor = (percentage) => {
+  if (percentage >= 70) return "green";
+  if (percentage >= 30) return "yellow";
+  return "red";
+};
+
+// frontend/src/pages/Components/ShipmentCard.jsx
+// Get battery status from device data
+const getBatteryStatus = () => {
+  const batteryLevel = shipment?.deviceStatus?.batteryLevel;
+  return {
+    text: batteryLevel != null ? `${batteryLevel}` : "Battery N/A",
+    type: "battery"
+  };
+};
+
+// StatusBadge Component
+const StatusBadge = ({ text, type, color }) => {
+  // Special handling for battery percentage
+  if (type === "battery" && text !== "Battery N/A") {
+    const percentage = parseFloat(text);
+    const batteryColor = getBatteryColor(percentage);
+    const formattedText = `${Math.round(percentage)}%`;
+
+    return (
+      <div className="flex flex-col self-stretch my-auto rounded-xl w-[90px]">
+        <div
+          className={`px-2 py-1 bg-${batteryColor}-100 rounded-xl border border-${batteryColor}-600 text-${batteryColor}-600 text-[9px] text-center whitespace-nowrap`}
+        >
+          {formattedText}
+        </div>
+      </div>
+    );
+  }
+
+  // Default badge rendering for non-battery badges
+  return (
+    <div className="flex flex-col self-stretch my-auto rounded-xl w-[90px]">
+      <div
+        className={`px-2 py-1 bg-${color}-100 rounded-xl border border-${color}-600 text-${color}-600 text-[9px] text-center whitespace-nowrap`}
+      >
+        {text}
+      </div>
+    </div>
+  );
+};
+
+// ShipmentDetails Component
+const ShipmentDetails = ({ label, location, timestamp, isOrigin, originPostalCode }) => {
+  const formatLocation = (location, fallbackPostalCode = "") => {
+    if (!location) return "Unknown";
+    if (typeof location === "object") {
+      const { state, postalCode } = location;
+      const stateAbbr = getStateAbbreviation(state);
+      return `${stateAbbr},${postalCode || fallbackPostalCode}`.trim();
+    }
+    return location;
+  };
+
+  const formatTimestamp = (timestamp) => {
+    if (!timestamp) return "N/A";
+    try {
+      const date = new Date(timestamp);
+      if (isNaN(date.getTime())) return "N/A";
+      const dateStr = `${date.getMonth() + 1}/${date.getDate()}/${date
+        .getFullYear()
+        .toString()
+        .slice(-2)}`;
+      const timeStr = date.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      });
+      return `${dateStr} at ${timeStr}`;
+    } catch (error) {
+      console.error('Error formatting timestamp:', error);
+      return "N/A";
+    }
+  };
+
+  return (
+    <div className="flex items-start">
+      <div className="text-[10px] font-bold text-black min-w-[70px]">{label}</div>
+      <div className="flex flex-col text-neutral-500">
+        <div className="text-[9px] flex items-center">
+          <span className="min-w-[50px]">
+            {formatLocation(location, !isOrigin ? originPostalCode : "")}
+          </span>
+          <div className="flex items-center">
+            <span className="min-w-[45px]">{isOrigin ? "Shipped" : "ETA"}</span>
+            <span>{timestamp ? formatTimestamp(timestamp) : "N/A"}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// State Abbreviations Mapping
+const stateAbbreviations = {
+  Alabama: "AL",
+  Alaska: "AK",
+  Arizona: "AZ",
+  Arkansas: "AR",
+  California: "CA",
+  Colorado: "CO",
+  Connecticut: "CT",
+  Delaware: "DE",
+  Florida: "FL",
+  Georgia: "GA",
+  Hawaii: "HI",
+  Idaho: "ID",
+  Illinois: "IL",
+  Indiana: "IN",
+  Iowa: "IA",
+  Kansas: "KS",
+  Kentucky: "KY",
+  Louisiana: "LA",
+  Maine: "ME",
+  Maryland: "MD",
+  Massachusetts: "MA",
+  Michigan: "MI",
+  Minnesota: "MN",
+  Mississippi: "MS",
+  Missouri: "MO",
+  Montana: "MT",
+  Nebraska: "NE",
+  Nevada: "NV",
+  "New Hampshire": "NH",
+  "New Jersey": "NJ",
+  "New Mexico": "NM",
+  "New York": "NY",
+  "North Carolina": "NC",
+  "North Dakota": "ND",
+  Ohio: "OH",
+  Oklahoma: "OK",
+  Oregon: "OR",
+  Pennsylvania: "PA",
+  "Rhode Island": "RI",
+  "South Carolina": "SC",
+  "South Dakota": "SD",
+  Tennessee: "TN",
+  Texas: "TX",
+  Utah: "UT",
+  Vermont: "VT",
+  Virginia: "VA",
+  Washington: "WA",
+  "West Virginia": "WV",
+  Wisconsin: "WI",
+  Wyoming: "WY",
+};
+
+// Helper function to get state abbreviation
+const getStateAbbreviation = (state) => {
+  if (!state) return "";
+  if (state.length === 2) return state.toUpperCase();
+  return stateAbbreviations[state] || state;
+};
+
+const ShipmentCard = ({ shipment, onSelect, isSelected }) => {
+  // Helper function to determine shipment status
+  const getShipmentStatus = () => {
+    if (!shipment) return { text: "Unknown", color: "gray" };
+    
+    // Add your status logic based on shipment data
+    if (shipment.status?.excursion === "High risk") {
+      return { text: "High Risk", color: "red" };
+    } else if (shipment.status?.excursion === "Medium risk") {
+      return { text: "Medium Risk", color: "yellow" };
+    }
+    return { text: "No Risk", color: "green" };
+  };
+
+  // Get battery status from device data
+  const getBatteryStatus = () => {
+    const batteryLevel = shipment?.deviceStatus?.batteryLevel;
+    return {
+      text: batteryLevel != null ? `${batteryLevel}` : "Battery N/A",
+      type: "battery"
+    };
+  };
+
+  // Get delivery status
+  const getDeliveryStatus = () => {
+    if (shipment.isCompleted) {
+      return {
+        text: "Delivered",
+        color: "green"
+      };
+    }
+    
+    const isOnTime = shipment.status?.onTime;
+    return {
+      text: isOnTime ? "On Time" : "Delayed",
+      color: isOnTime ? "green" : "red"
+    };
+  };
+
+  // Generate status badges dynamically
+  const statusBadges = [
+    getShipmentStatus(),
+    getBatteryStatus(),
+    getDeliveryStatus()
+  ];
+
+  return (
+    <div
+      onClick={() => onSelect(shipment)}
+      className={`w-full flex flex-col px-2.5 py-2 rounded-xl border border-solid 
+        ${isSelected ? "bg-neutral-100 border-neutral-400 shadow-lg" : "bg-neutral-100 border-zinc-300 border-opacity-100"} 
+        transition-all duration-200 cursor-pointer`}
+    >
+      <div className="flex justify-between items-center w-full">
+        {/* Left Side - Shipment Details */}
+        <div className="flex flex-col self-stretch my-auto w-[300px]">
+          <div className="flex flex-col max-w-full text-base font-bold text-black">
+            <div className="flex items-center gap-1.5">
+              <div className="w-[110px]">{shipment.shipmentId}</div>
+              <PhoneIcon className="w-[15px] h-[15px] text-black" />
+            </div>
+          </div>
+          <div className="flex flex-col mt-2 w-full space-y-1">
+            <ShipmentDetails
+              label="Origin"
+              location={shipment.origin}
+              timestamp={shipment.origin?.datetime}
+              isOrigin={true}
+            />
+            <ShipmentDetails
+              label="Destination"
+              location={shipment.destination}
+              timestamp={shipment.destination?.datetime}
+              isOrigin={false}
+              originPostalCode={shipment.origin?.postalCode}
+            />
+          </div>
+        </div>
+
+        {/* Right Side - Status Badges and Icon */}
+        <div className="flex flex-col self-stretch my-auto w-[250px]">
+          <div className="flex gap-2 items-center justify-center w-[200px] mx-auto">
+            {statusBadges.map((badge, index) => (
+              <StatusBadge key={index} {...badge} />
+            ))}
+          </div>
+          <div className="flex flex-col mt-4 items-center">
+            <img
+              loading="lazy"
+              src="/truck.png"
+              className="object-contain w-10 aspect-[2.87]"
+              alt="Truck icon"
+            />
+            <div className="mt-1.5 w-[200px] border-2 border-green-600 border-solid min-h-[2px]" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ShipmentCard;
