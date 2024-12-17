@@ -360,11 +360,11 @@ const Dashboard = () => {
                 {selectedShipment ? (
                   <>
                     {/* Map and Overview Row */}
-                    <div className="flex gap-6 h-[400px]">
-                      <div className="flex-1 transition-all duration-300 ease-in-out">
+                    <div className="flex gap-6 h-[350px] px-2">
+                      <div className="flex-1 overflow-auto">
                         <ShipmentOverview shipment={selectedShipment} />
                       </div>
-                      <div className="w-[250px] h-full transition-all duration-300 ease-in-out">
+                      <div className="w-[250px] h-full" style={{ minHeight: 0 }}>
                         <ShipmentMap shipment={selectedShipment} />
                       </div>
                     </div>

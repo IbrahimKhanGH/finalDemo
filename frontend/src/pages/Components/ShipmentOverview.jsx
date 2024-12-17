@@ -1,8 +1,8 @@
 // src/components/Components/ShipmentOverview.jsx
 
-import React from 'react';
-
-
+import React, { useState } from 'react';
+import SensorVisualModal from './SensorVisualModal';
+import { tiveApi } from '../../api/tiveApi';
 
 // DetailRow Component
 const DetailRow = ({ label, value, multiline = false, valueClassName = '' }) => (
@@ -25,6 +25,8 @@ const formatAddress = (address) => {
 
   
 const ShipmentOverview = ({ shipment }) => {
+  const [showVisualData, setShowVisualData] = useState(false);
+
   console.log('📦 Raw shipment data:', {
     origin: shipment.origin,
     destination: shipment.destination,
@@ -80,9 +82,23 @@ const ShipmentOverview = ({ shipment }) => {
   const value = "$1,500.00";
   const roadId = "RD-789"; // Hardcoded Road ID
   
-  // Sensor data
-  const temperature = "23.5";
-  const batteryLevel = 85; // This would come from shipment.deviceStatus.batteryLevel
+  const handleRefresh = async () => {
+    try {
+      const deviceStatus = await tiveApi.getDeviceStatus(shipment.deviceIds[0]);
+      shipment.deviceStatus = {
+        deviceId: shipment.deviceIds[0],
+        batteryLevel: deviceStatus.batteryPowerPercent,
+        humidity: deviceStatus.humidity,
+        temperature: deviceStatus.temperature,
+        lastUpdatedAt: deviceStatus.lastUpdatedAt,
+        estimatedBatteryLife: deviceStatus.estimatedBatteryLifeMinutes
+      };
+      setShowVisualData(false);
+      setShowVisualData(true);
+    } catch (error) {
+      console.error('Failed to refresh sensor data:', error);
+    }
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -127,14 +143,32 @@ const ShipmentOverview = ({ shipment }) => {
           <div className="mb-1">
             <DetailRow 
               label="Sensor" 
-              value={`Temp ${temperature}°C    Road ID ${roadId}`}
+              value={`Temp ${shipment.deviceStatus?.temperature || 'N/A'}°C    Road ID ${roadId}`}
             />
-            <div className={`text-xs font-bold text-${getBatteryColor(batteryLevel)}-600 pl-[120px]`}>
-              {`Battery ${batteryLevel}%`}
+            <div className={`text-xs font-bold text-${getBatteryColor(shipment.deviceStatus?.batteryLevel)}-600 pl-[120px]`}>
+              {`Battery ${shipment.deviceStatus?.batteryLevel || 'N/A'}%`}
+            </div>
+            <div 
+              className="pl-[120px] mt-2 flex items-center gap-2 cursor-pointer hover:opacity-80"
+              onClick={() => setShowVisualData(!showVisualData)}
+            >
+              <span className="text-xs text-neutral-600 italic mt-[2px]">Detailed report</span>
+              <img
+                src="/analytics.png"
+                alt="Analytics"
+                className="w-4 h-4 object-contain"
+              />
             </div>
           </div>  
         </div>
       </div>
+
+      <SensorVisualModal 
+        isOpen={showVisualData} 
+        onClose={() => setShowVisualData(false)}
+        sensorData={shipment.deviceStatus}
+        onRefresh={handleRefresh}
+      />
     </div>
   );
 };

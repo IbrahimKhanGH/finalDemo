@@ -21,10 +21,12 @@ export const tiveApi = {
             try {
               const deviceStatus = await tiveApi.getDeviceStatus(mapped.deviceIds[0]);
               mapped.deviceStatus = {
+                deviceId: mapped.deviceIds[0],
                 batteryLevel: deviceStatus.batteryPowerPercent,
                 humidity: deviceStatus.humidity,
                 temperature: deviceStatus.temperature,
-                lastUpdatedAt: deviceStatus.lastUpdatedAt
+                lastUpdatedAt: deviceStatus.lastUpdatedAt,
+                estimatedBatteryLife: deviceStatus.estimatedBatteryLifeMinutes
               };
             } catch (error) {
               console.warn(`Failed to fetch device status for shipment ${mapped.shipmentId}:`, error);
@@ -123,7 +125,9 @@ export const tiveApi = {
         batteryLevel: null,
         humidity: null,
         temperature: null,
-        lastUpdatedAt: null
+        lastUpdatedAt: null,
+        estimatedBatteryLife: null,
+        deviceId: null
       },
       status: {
         excursion: data.status?.excursion || 'none',

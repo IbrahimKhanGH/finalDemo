@@ -93,12 +93,18 @@ const ShipmentMap = ({ shipment }) => {
   console.log('📏 Map bounds:', bounds);
 
   return (
-    <div className="w-full h-[400px] rounded-lg overflow-hidden">
+    <div className="w-full h-full rounded-lg overflow-hidden" style={{ height: '100%' }}>
       {markers.length > 0 ? (
         <MapContainer
           center={bounds ? bounds.getCenter() : defaultCenter}
           zoom={defaultZoom}
-          style={{ height: '100%', width: '100%' }}
+          className="h-full"
+          style={{ 
+            height: '100%', 
+            width: '100%',
+            minHeight: '0', 
+            maxHeight: '100%'
+          }}
           scrollWheelZoom={false}
         >
           <TileLayer
