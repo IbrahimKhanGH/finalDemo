@@ -3,10 +3,11 @@
 import React, { useState } from 'react';
 import SensorVisualModal from './SensorVisualModal';
 import { tiveApi } from '../../api/tiveApi';
+import ShareModal from './ShareModal';
 
 // DetailRow Component
 const DetailRow = ({ label, value, multiline = false, valueClassName = '' }) => (
-  <div className="flex items-start">
+  <div className={`flex ${multiline ? 'items-start' : 'items-center'}`}>
     <div className="text-sm font-bold text-black min-w-[120px]">
       {label}
     </div>
@@ -26,6 +27,7 @@ const formatAddress = (address) => {
   
 const ShipmentOverview = ({ shipment }) => {
   const [showVisualData, setShowVisualData] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   console.log('📦 Raw shipment data:', {
     origin: shipment.origin,
@@ -57,11 +59,64 @@ const ShipmentOverview = ({ shipment }) => {
     // Extract just the first part of the street address (before the first comma)
     const cleanStreet = street.split(',')[0];
     
-    // Convert state to initials (e.g., "California" to "CA")
+    // Convert state to initials
     const stateInitials = {
+      'Alabama': 'AL',
+      'Alaska': 'AK',
+      'Arizona': 'AZ',
+      'Arkansas': 'AR',
       'California': 'CA',
       'Colorado': 'CO',
-      // Add more states as needed
+      'Connecticut': 'CT',
+      'Delaware': 'DE',
+      'Florida': 'FL',
+      'Georgia': 'GA',
+      'Hawaii': 'HI',
+      'Idaho': 'ID',
+      'Illinois': 'IL',
+      'Indiana': 'IN',
+      'Iowa': 'IA',
+      'Kansas': 'KS',
+      'Kentucky': 'KY',
+      'Louisiana': 'LA',
+      'Maine': 'ME',
+      'Maryland': 'MD',
+      'Massachusetts': 'MA',
+      'Michigan': 'MI',
+      'Minnesota': 'MN',
+      'Mississippi': 'MS',
+      'Missouri': 'MO',
+      'Montana': 'MT',
+      'Nebraska': 'NE',
+      'Nevada': 'NV',
+      'New Hampshire': 'NH',
+      'New Jersey': 'NJ',
+      'New Mexico': 'NM',
+      'New York': 'NY',
+      'North Carolina': 'NC',
+      'North Dakota': 'ND',
+      'Ohio': 'OH',
+      'Oklahoma': 'OK',
+      'Oregon': 'OR',
+      'Pennsylvania': 'PA',
+      'Rhode Island': 'RI',
+      'South Carolina': 'SC',
+      'South Dakota': 'SD',
+      'Tennessee': 'TN',
+      'Texas': 'TX',
+      'Utah': 'UT',
+      'Vermont': 'VT',
+      'Virginia': 'VA',
+      'Washington': 'WA',
+      'West Virginia': 'WV',
+      'Wisconsin': 'WI',
+      'Wyoming': 'WY',
+      'District of Columbia': 'DC',
+      'American Samoa': 'AS',
+      'Guam': 'GU',
+      'Northern Mariana Islands': 'MP',
+      'Puerto Rico': 'PR',
+      'U.S. Virgin Islands': 'VI'
     }[state] || state;
     
     return `${cleanStreet}, ${locality}, ${stateInitials} ${postalCode}${dateString}`;
@@ -74,13 +129,13 @@ const ShipmentOverview = ({ shipment }) => {
     return "red";
   };
 
-  // Hardcoded values for now
-  const orderNumber = "ORD123456";
-  const sku = "SKU987654";
-  const weight = "2.5 kg";
-  const dimensions = "30 x 20 x 15 cm";
-  const value = "$1,500.00";
-  const roadId = "RD-789"; // Hardcoded Road ID
+  // Updated values for pharmaceutical logistics
+  const orderNumber = "PH24789"; // Format: PH (Pharma) + YY + Sequential number
+  const sku = "VAC-MRNA-2024"; // Format: Type + Category + Year
+  const weight = "156.8 kg"; // Typical pallet of vaccine shipments
+  const dimensions = "120 x 80 x 160 cm"; // Standard Euro pallet dimensions with height
+  const value = "$2,450,000.00"; // Typical value for a pallet of vaccines
+  const roadId = "CRYO-441"; // Format: CRYO (Cold chain) + Sequential number
   
   const handleRefresh = async () => {
     try {
@@ -110,11 +165,24 @@ const ShipmentOverview = ({ shipment }) => {
         <div className="flex flex-col">
           {/* Group 1: ID, ORD, SKU */}
           <div className="mb-2">
-            <DetailRow 
-              label="ID" 
-              value={shipment.shipmentId || 'N/A'} 
-              valueClassName="text-base font-extrabold text-black"
-            />
+            <div className="flex items-center gap-4">
+              <DetailRow 
+                label="ID" 
+                value={shipment.shipmentId || 'N/A'} 
+                valueClassName="text-base font-extrabold text-black"
+              />
+              <button
+                onClick={() => setShowShareModal(true)}
+                className="flex items-center gap-1.5 w-[65px] h-[19px] px-2 rounded bg-neutral-100 hover:bg-neutral-200 transition-colors justify-center self-center mt-[2px]"
+              >
+                <span className="text-xs text-neutral-600 w-[54px] text-center">Share</span>
+                <img 
+                  src="/mail.png" 
+                  alt="Share" 
+                  className="w-[11px] h-[7px] object-contain" 
+                />
+              </button>
+            </div>
             <DetailRow label="Order" value={orderNumber} />
             <DetailRow label="SKU" value={sku} />
           </div>
@@ -168,6 +236,12 @@ const ShipmentOverview = ({ shipment }) => {
         onClose={() => setShowVisualData(false)}
         sensorData={shipment.deviceStatus}
         onRefresh={handleRefresh}
+      />
+
+      <ShareModal 
+        isOpen={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        shipmentId={shipment.shipmentId}
       />
     </div>
   );
