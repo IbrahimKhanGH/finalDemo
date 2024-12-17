@@ -40,8 +40,18 @@ const GlobalShipmentMap = ({ shipments, onShipmentSelect }) => {
 
   useEffect(() => {
     if (globeEl.current) {
-      // Disable auto-rotation
       globeEl.current.controls().autoRotate = false;
+      
+      // Set initial point of view to show bottom-right of US
+      globeEl.current.pointOfView({
+        lat: 25,      // Latitude for southern US
+        lng: -85,     // Longitude for eastern US
+        altitude: 2.5 // Zoom level (higher = further out)
+      });
+
+      globeEl.current.controls().enableZoom = true;
+      globeEl.current.controls().minDistance = 200;
+      globeEl.current.controls().maxDistance = 800;
     }
   }, []);
 
@@ -65,16 +75,16 @@ const GlobalShipmentMap = ({ shipments, onShipmentSelect }) => {
          }}>
       <div style={{
         position: 'absolute',
-        right: '-200px',
-        bottom: '-200px',
+        right: '-50px',
+        bottom: '-150px',
         pointerEvents: 'auto',
         width: '900px',
         height: '900px',
       }}>
         <Globe
           ref={globeEl}
-          width={1000}
-          height={1000}
+          width={1100}
+          height={1100}
           globeMaterial={globeMaterial}
           showGlobe={true}
           showAtmosphere={true}
