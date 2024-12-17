@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BsBell } from 'react-icons/bs';
 
 const TopBar = ({ 
   searchTerm, 
@@ -16,6 +17,8 @@ const TopBar = ({
   const [tempFromDate, setTempFromDate] = useState(fromDate);
   const [tempToDate, setTempToDate] = useState(toDate);
   const [activeFilters, setActiveFilters] = useState([]);
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   // Format date for display
   const formatDateForButton = () => {
@@ -38,18 +41,11 @@ const TopBar = ({
   };
 
   const handleFilterClick = (value) => {
-    if (value === 'all') {
-      setActiveFilters([]);
+    if (value === 'all' || value === filterType) {
+      // If clicking 'all' or the current filter, clear the filter
       setFilterType('all');
-    } else if (activeFilters.includes(value)) {
-      // Remove filter if already active
-      const newFilters = activeFilters.filter(f => f !== value);
-      setActiveFilters(newFilters);
-      setFilterType(newFilters.length ? newFilters[newFilters.length - 1] : 'all');
     } else {
-      // Add new filter
-      const newFilters = [...activeFilters, value];
-      setActiveFilters(newFilters);
+      // Set the new filter
       setFilterType(value);
     }
     setShowFilterMenu(false);
@@ -67,9 +63,32 @@ const TopBar = ({
     setTempToDate(toDate);
   }, [fromDate, toDate]);
 
+  // Update time every minute
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Format time and date
+  const formattedTime = currentTime.toLocaleTimeString('en-US', { 
+    hour: 'numeric', 
+    minute: '2-digit',
+    hour12: true 
+  });
+  const formattedDate = currentTime.toLocaleDateString('en-US', { 
+    month: 'short', 
+    day: 'numeric' 
+  });
+
+  // Add this helper function at the component level
+  const truncateFilters = (filters, maxVisible) => {
+    if (filters.length <= maxVisible) return filters;
+    return filters.slice(0, maxVisible);
+  };
+
   return (
-    <div className="flex justify-between px-6 py-4">
-      <div className="flex gap-5 items-start text-xs">
+    <div className="flex justify-between items-center px-6 py-4">
+      <div className="flex gap-5 items-center text-xs flex-1">
         <div className="flex gap-1.5 p-2 w-[200px] rounded-xl bg-neutral-100 shadow-sm hover:shadow-md transition-shadow duration-200">
           <img
             loading="lazy"
@@ -85,7 +104,7 @@ const TopBar = ({
             className="outline-none bg-transparent text-xs w-full"
           />
         </div>
-        <div className="relative w-[130px]">
+        <div className="relative w-[145px]">
           <button
             onClick={() => setShowFilterMenu(!showFilterMenu)}
             className="flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl bg-neutral-100 shadow-sm hover:shadow-md transition-shadow duration-200"
@@ -134,7 +153,7 @@ const TopBar = ({
           )}
         </div>
 
-        <div className="relative w-[130px]">
+        <div className="relative w-[145px]">
           <button
             onClick={() => setShowDateFilters(!showDateFilters)}
             className="flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl bg-neutral-100 shadow-sm hover:shadow-md transition-shadow duration-200"
@@ -203,67 +222,128 @@ const TopBar = ({
           )}
         </div>
 
-        {(activeFilters.length > 0 || fromDate || toDate) && (
-          <div className="flex items-center gap-2">
+        {(filterType !== 'all' || fromDate || toDate) && (
+          <div className="flex items-center gap-2 overflow-hidden">
             <button
-              className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#514D4D] text-white shadow-sm hover:shadow-md transition-shadow duration-200 text-xs"
+              className="flex-shrink-0 flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#514D4D] text-white shadow-sm hover:shadow-md transition-shadow duration-200 text-xs w-[145px]"
               onClick={() => {
-                setActiveFilters([]);
                 setFilterType('all');
                 setFromDate('');
                 setToDate('');
               }}
             >
-              <div className="flex items-center gap-2">
-                <span>Active Filters</span>
-                <span className="hover:text-neutral-300">×</span>
-              </div>
+              <span>Active Filters</span>
+              <span className="hover:text-neutral-300">×</span>
             </button>
             
-            {activeFilters.map((filter) => (
-              <button
-                key={filter}
-                className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#514D4D] text-white shadow-sm hover:shadow-md transition-shadow duration-200 text-xs"
-              >
-                <span>
-                  {filter === "onTime" ? "On Time" :
-                   filter === "delayed" ? "Delayed" :
-                   filter === "highRisk" ? "High Risk" :
-                   filter === "mediumRisk" ? "Medium Risk" :
-                   filter === "lowRisk" ? "Low Risk" :
-                   filter === "detected" ? "Detected" : ""}
-                </span>
-                <span 
-                  onClick={() => removeFilter(filter)}
-                  className="hover:text-neutral-300 cursor-pointer"
+            <div className="flex items-center gap-2">
+              {filterType !== 'all' && (
+                <button
+                  className="flex-shrink-0 flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#514D4D] text-white shadow-sm hover:shadow-md transition-shadow duration-200 text-xs w-[145px]"
                 >
-                  ×
-                </span>
-              </button>
-            ))}
-            
-            {(fromDate || toDate) && (
-              <button
-                className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#514D4D] text-white shadow-sm hover:shadow-md transition-shadow duration-200 text-xs"
-              >
-                <span>
-                  {fromDate && !toDate ? `From ${fromDate.slice(5)}` :
-                   !fromDate && toDate ? `Until ${toDate.slice(5)}` :
-                   `${fromDate.slice(5)} - ${toDate.slice(5)}`}
-                </span>
-                <span 
-                  onClick={() => {
-                    setFromDate('');
-                    setToDate('');
-                  }}
-                  className="hover:text-neutral-300 cursor-pointer"
+                  <span className="truncate max-w-[100px]">
+                    {filterType === "onTime" ? "On Time" :
+                     filterType === "delayed" ? "Delayed" :
+                     filterType === "highRisk" ? "High Risk" :
+                     filterType === "mediumRisk" ? "Medium Risk" :
+                     filterType === "lowRisk" ? "Low Risk" :
+                     filterType === "detected" ? "Detected" : ""}
+                  </span>
+                  <span 
+                    onClick={() => setFilterType('all')}
+                    className="hover:text-neutral-300 cursor-pointer"
+                  >
+                    ×
+                  </span>
+                </button>
+              )}
+              
+              {(fromDate || toDate) && (
+                <button
+                  className="flex-shrink-0 flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#514D4D] text-white shadow-sm hover:shadow-md transition-shadow duration-200 text-xs w-[145px]"
                 >
-                  ×
-                </span>
-              </button>
-            )}
+                  <span className="truncate max-w-[100px]">
+                    {fromDate && !toDate ? `From ${fromDate.slice(5)}` :
+                     !fromDate && toDate ? `Until ${toDate.slice(5)}` :
+                     `${fromDate.slice(5)} - ${toDate.slice(5)}`}
+                  </span>
+                  <span 
+                    onClick={() => {
+                      setFromDate('');
+                      setToDate('');
+                    }}
+                    className="hover:text-neutral-300 cursor-pointer"
+                  >
+                    ×
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
         )}
+      </div>
+
+      {/* Right side - Updated notifications and profile */}
+      <div className="flex items-center gap-8 ml-4">
+        <div className="relative">
+          <div className="absolute top-1 -right-6 bg-red-500 text-white text-[7px] rounded-full px-1.5 py-0.5 min-w-[25px] flex items-center justify-center">
+            25
+          </div>
+          <BsBell className="w-7 h-7 text-gray-700" />
+        </div>
+
+        <div className="text-[8px] text-neutral-600 flex flex-col items-start">
+          <div>{formattedDate} {formattedTime}</div>
+          <div className="italic">(GMT-7)</div>
+        </div>
+
+        <div className="relative ml-4">
+          <button 
+            onClick={() => setShowProfileMenu(!showProfileMenu)}
+            className="flex items-center gap-3"
+          >
+            <img
+              src="/pfp.png"
+              alt="Profile"
+              className="w-10 h-10 rounded-full"
+            />
+            <svg 
+              className={`w-4 h-4 text-gray-700 transition-transform duration-200 ${
+                showProfileMenu ? 'rotate-180' : ''
+              }`}
+              fill="none" 
+              stroke="currentColor" 
+              viewBox="0 0 24 24"
+            >
+              <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                strokeWidth={2} 
+                d="M19 9l-7 7-7-7" 
+              />
+            </svg>
+          </button>
+
+          {/* Profile Dropdown Menu */}
+          {showProfileMenu && (
+            <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-xl shadow-lg z-[9999]">
+              <div className="py-1">
+                <button
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-neutral-100 transition-colors"
+                  onClick={() => console.log('Profile clicked')}
+                >
+                  Profile
+                </button>
+                <button
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-neutral-100 transition-colors"
+                  onClick={() => console.log('Settings clicked')}
+                >
+                  Settings
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
