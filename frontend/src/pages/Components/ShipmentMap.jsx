@@ -48,7 +48,7 @@ const RecenterMap = ({ bounds }) => {
   return null;
 };
 
-const ShipmentMap = ({ shipment }) => {
+const ShipmentMap = ({ shipment, selectShipment }) => {
   console.log('🗺️ Map received shipment:', shipment);
 
   const defaultCenter = [39.8283, -98.5795]; // Center of USA
@@ -138,6 +138,29 @@ const ShipmentMap = ({ shipment }) => {
 
   return (
     <div className="flex flex-col w-full h-full">
+      {/* Close Button */}
+      <div className="flex justify-end mb-2">
+        <button
+          onClick={() => selectShipment(null)}
+          className="text-neutral-600 hover:text-neutral-800 transition-colors"
+        >
+          <svg 
+            xmlns="http://www.w3.org/2000/svg" 
+            className="h-6 w-6" 
+            fill="none" 
+            viewBox="0 0 24 24" 
+            stroke="currentColor"
+          >
+            <path 
+              strokeLinecap="round" 
+              strokeLinejoin="round" 
+              strokeWidth={2} 
+              d="M6 18L18 6M6 6l12 12" 
+            />
+          </svg>
+        </button>
+      </div>
+
       {/* Status Badges and Truck Icon Section */}
       <div className="flex flex-col items-end mb-4">
         {/* Status Badges */}
@@ -161,21 +184,21 @@ const ShipmentMap = ({ shipment }) => {
       </div>
 
       {/* Courier Info Section */}
-      <div className="bg-neutral-100 rounded-md p-3 mb-4 w-[205px] ml-auto">
+      <div className="bg-neutral-100 rounded-md p-2 mb-2 w-[205px] ml-auto">
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <div className="font-bold text-sm">Courier</div>
-            <div className="text-sm">WC</div>
-            <div className="text-xs">Jessica Tom</div>
-            <div className="flex items-center gap-1 text-xs">
+            <div className="font-bold text-xs">Courier</div>
+            <div className="text-xs">WC</div>
+            <div className="text-[10px]">Jessica Tom</div>
+            <div className="flex items-center gap-1 text-[10px]">
               <span>+1578-898-9176</span>
-              <PhoneIcon className="w-[15px] h-[15px] text-neutral-600" />
+              <PhoneIcon className="w-3 h-3 text-neutral-600" />
             </div>
           </div>
           <img
             src="/courier.png"
             alt="Courier"
-            className="w-10 h-10 rounded-full ml-4"
+            className="w-10 h-10 rounded-full ml-2 mr-1"
           />
         </div>
       </div>

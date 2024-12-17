@@ -9,6 +9,7 @@ import Recommendations from "./Components/Recommendations";
 import ChainOfCustody from "./Components/ChainofCustody";
 import SideNavigation from "./Components/SideNavigation";
 import TopBar from './Components/TopBar';
+import GlobalShipmentMap from './Components/GlobalShipmentMap';
 
 // Default statistics
 const defaultStats = {
@@ -333,7 +334,7 @@ const Dashboard = () => {
 
           {/* Right Side - Shipment Details */}
           <div className="col-span-6 p-2">
-            {selectedShipment && (
+            {selectedShipment ? (
               <div className="border border-neutral-900 rounded-s p-2 space-y-6 h-full">
                 <div className={`transition-opacity duration-300 ease-in-out ${
                   loading ? "opacity-50" : "opacity-100"
@@ -344,7 +345,10 @@ const Dashboard = () => {
                       <ShipmentOverview shipment={selectedShipment} />
                     </div>
                     <div className="w-[239px] h-full relative z-[999]" style={{ minHeight: 0 }}>
-                      <ShipmentMap shipment={selectedShipment} />
+                      <ShipmentMap 
+                        shipment={selectedShipment} 
+                        selectShipment={selectShipment}
+                      />
                     </div>
                   </div>
 
@@ -365,6 +369,13 @@ const Dashboard = () => {
                     />
                   </div>
                 </div>
+              </div>
+            ) : (
+              <div className="h-[calc(100vh-120px)] relative overflow-hidden">
+                <GlobalShipmentMap 
+                  shipments={shipments}
+                  onShipmentSelect={selectShipment}
+                />
               </div>
             )}
           </div>
