@@ -133,9 +133,22 @@ const calculateStats = (shipments) => {
   };
 };
 
-const ShipmentCard = ({ title, count, iconSrc, statusColor }) => {
+const ShipmentCard = ({ title, count, iconSrc, statusColor, isSelected, onClick }) => {
+  const getBorderColor = () => {
+    if (!isSelected) return 'border-zinc-300';
+    switch (title) {
+      case 'High Risk': return 'border-red-600';
+      case 'Medium Risk': return 'border-yellow-600';
+      case 'Detected': return 'border-purple-600';
+      default: return 'border-zinc-300';
+    }
+  };
+
   return (
-    <div className="flex flex-col self-stretch px-1.5 py-1.5 my-auto rounded-lg border border-solid bg-neutral-100 border-zinc-300 border-opacity-90 min-h-[118px] w-[169px] relative">
+    <div
+      onClick={onClick}
+      className={`flex flex-col self-stretch px-1.5 py-1.5 my-auto rounded-lg border-2 border-solid bg-neutral-100 ${getBorderColor()} border-opacity-90 min-h-[118px] w-[169px] relative cursor-pointer transition-all duration-200`}
+    >
       <div className="flex justify-between items-start w-full">
         <span className="text-xs text-gray-600"># shipments</span>
         <img
@@ -177,6 +190,7 @@ const Dashboard = () => {
   const [showFilterMenu, setShowFilterMenu] = useState(false);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  const [selectedRiskLevel, setSelectedRiskLevel] = useState(null);
 
   // Helper function to count shipments by status
   // In Dashboard.jsx
@@ -264,7 +278,12 @@ const Dashboard = () => {
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
           filterType={filterType}
-          setFilterType={setFilterType}
+          setFilterType={(type) => {
+            setFilterType(type);
+            if (type === 'all') {
+              setSelectedRiskLevel(null);
+            }
+          }}
           showFilterMenu={showFilterMenu}
           setShowFilterMenu={setShowFilterMenu}
           fromDate={fromDate}
@@ -297,18 +316,48 @@ const Dashboard = () => {
                 count={getShipmentCounts().highRisk}
                 iconSrc="/icons/exclamation-triangle.svg"
                 statusColor="text-red-600"
+                isSelected={selectedRiskLevel === 'highRisk'}
+                onClick={() => {
+                  if (selectedRiskLevel === 'highRisk') {
+                    setSelectedRiskLevel(null);
+                    setFilterType('all');
+                  } else {
+                    setSelectedRiskLevel('highRisk');
+                    setFilterType('highRisk');
+                  }
+                }}
               />
               <ShipmentCard
                 title="Medium Risk"
                 count={getShipmentCounts().mediumRisk}
                 iconSrc="/icons/exclamation-circle.svg"
                 statusColor="text-yellow-600"
+                isSelected={selectedRiskLevel === 'mediumRisk'}
+                onClick={() => {
+                  if (selectedRiskLevel === 'mediumRisk') {
+                    setSelectedRiskLevel(null);
+                    setFilterType('all');
+                  } else {
+                    setSelectedRiskLevel('mediumRisk');
+                    setFilterType('mediumRisk');
+                  }
+                }}
               />
               <ShipmentCard
                 title="Detected"
                 count={getShipmentCounts().detected}
                 iconSrc="/icons/alert-circle.svg"
                 statusColor="text-purple-600"
+                isSelected={selectedRiskLevel === 'detected'}
+                onClick={() => {
+                  if (selectedRiskLevel === 'detected') {
+                    setSelectedRiskLevel(null);
+                    setFilterType('all');
+                  } else {
+                    setSelectedRiskLevel('detected');
+                    setFilterType('detected');
+                  }
+                }}
               />
             </div>
 
@@ -373,8 +422,11 @@ const Dashboard = () => {
             ) : (
               <div className="h-[calc(100vh-120px)] relative overflow-hidden">
                 <GlobalShipmentMap 
-                  shipments={shipments}
+                  shipments={filteredShipments}
                   onShipmentSelect={selectShipment}
+                  filterType={filterType}
+                  fromDate={fromDate}
+                  toDate={toDate}
                 />
               </div>
             )}

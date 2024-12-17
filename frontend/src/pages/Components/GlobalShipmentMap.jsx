@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState } from "react";
 import Globe from "react-globe.gl";
 import * as THREE from "three";
 
-const GlobalShipmentMap = ({ shipments, onShipmentSelect }) => {
+const GlobalShipmentMap = ({ shipments, onShipmentSelect, filterType }) => {
   const globeEl = useRef();
   const [dimensions, setDimensions] = useState({ width: 1110, height: 1110 });
   const [countries, setCountries] = useState([]);
@@ -57,14 +57,47 @@ const GlobalShipmentMap = ({ shipments, onShipmentSelect }) => {
     }
   }, []);
 
+  const getPointColor = (shipment) => {
+    switch (filterType) {
+      case 'highRisk':
+        return shipment.status.excursion === "High risk" ? "#EF4444" : "#cccccc";
+      case 'mediumRisk':
+        return shipment.status.excursion === "Medium risk" ? "#F59E0B" : "#cccccc";
+      case 'detected':
+        return shipment.status.excursion === "Detected" ? "#8B5CF6" : "#cccccc";
+      default:
+        // Default colors based on status
+        switch (shipment.status.excursion) {
+          case "High risk": return "#EF4444";
+          case "Medium risk": return "#F59E0B";
+          case "Detected": return "#8B5CF6";
+          default: return "#6391FF";
+        }
+    }
+  };
+
   const points = shipments
-    .filter((shipment) => shipment?.currentLocation?.coordinates)
+    .filter((shipment) => {
+      if (!shipment?.currentLocation?.coordinates) return false;
+      
+      // Filter points based on filterType
+      switch (filterType) {
+        case 'highRisk':
+          return shipment.status.excursion === "High risk";
+        case 'mediumRisk':
+          return shipment.status.excursion === "Medium risk";
+        case 'detected':
+          return shipment.status.excursion === "Detected";
+        default:
+          return true;
+      }
+    })
     .map((shipment) => ({
       lat: shipment.currentLocation.coordinates.latitude,
       lng: shipment.currentLocation.coordinates.longitude,
-      size: 0.4, // Smaller radius in degrees
-      color: "green",
-      altitude: 10, // Custom altitude per point
+      size: 0.4,
+      color: getPointColor(shipment),
+      altitude: 0.06,
       shipment: shipment,
     }));
 
@@ -133,11 +166,18 @@ const GlobalShipmentMap = ({ shipments, onShipmentSelect }) => {
           pointAltitude={0.06}
           pointRadius="size"
           pointColor="color"
-          pointLabel={point => `
-            <div class="p-2 bg-white rounded shadow-lg border border-gray-200">
-              <div class="font-bold text-gray-900 text-sm">${point.shipment.shipmentId}</div>
-            </div>
-          `}
+          pointLabel={point => {
+            console.log('Full shipment data:', point.shipment);
+            return `
+              <div class="p-2 bg-white rounded shadow-lg border border-gray-200">
+                <div class="font-bold text-gray-900 text-sm mb-1">${point.shipment.shipmentId}</div>
+                <div class="text-xs text-gray-700">
+                  From: ${getLocationDisplay(point.shipment.origin)}<br/>
+                  To: ${getLocationDisplay(point.shipment.destination)}
+                </div>
+              </div>
+            `;
+          }}
           onPointClick={(point) => onShipmentSelect(point.shipment)}
           waitForGlobeReady={true}
           animateIn={true}
