@@ -1,9 +1,10 @@
 // src/components/Components/ShipmentMap.jsx
 
 import React from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap, Polyline } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { MapMarker } from './MapMarker';
 
 // Fix Leaflet's default icon paths
 delete L.Icon.Default.prototype._getIconUrl;
@@ -92,6 +93,28 @@ const ShipmentMap = ({ shipment }) => {
   console.log('📍 Available markers:', markers);
   console.log('📏 Map bounds:', bounds);
 
+  // Create route coordinates arrays
+  const completedRoute = [];
+  const remainingRoute = [];
+
+  if (shipment?.origin?.coordinates && shipment?.currentLocation?.coordinates) {
+    completedRoute.push(
+      [shipment.origin.coordinates.latitude, shipment.origin.coordinates.longitude],
+      [shipment.currentLocation.coordinates.latitude, shipment.currentLocation.coordinates.longitude]
+    );
+  }
+
+  if (shipment?.currentLocation?.coordinates && shipment?.destination?.coordinates) {
+    remainingRoute.push(
+      [shipment.currentLocation.coordinates.latitude, shipment.currentLocation.coordinates.longitude],
+      [shipment.destination.coordinates.latitude, shipment.destination.coordinates.longitude]
+    );
+  }
+
+  // Polyline styles
+  const completedRouteStyle = { color: '#9CA3AF', weight: 3, dashArray: '5, 10' }; // Gray dashed line
+  const remainingRouteStyle = { color: '#10B981', weight: 3, dashArray: '5, 10' }; // Green dashed line
+
   return (
     <div className="w-full h-full rounded-lg overflow-hidden" style={{ height: '100%' }}>
       {markers.length > 0 ? (
@@ -105,21 +128,35 @@ const ShipmentMap = ({ shipment }) => {
             minHeight: '0', 
             maxHeight: '100%'
           }}
-          scrollWheelZoom={false}
+          scrollWheelZoom={true}
+          zoomControl={false}
+          attributionControl={false}
         >
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
+          
+          {/* Draw completed route (origin to current) */}
+          {completedRoute.length > 0 && (
+            <Polyline positions={completedRoute} pathOptions={completedRouteStyle} />
+          )}
+
+          {/* Draw remaining route (current to destination) */}
+          {remainingRoute.length > 0 && (
+            <Polyline positions={remainingRoute} pathOptions={remainingRouteStyle} />
+          )}
+
+          {/* Markers */}
           {markers.map((marker, index) => (
-            <Marker
+            <MapMarker
               key={index}
               position={marker.position}
-              icon={marker.icon} // Assign custom icon
+              type={marker.description.toLowerCase().replace(' ', '_')}
             >
               <Popup>{marker.description}</Popup>
-            </Marker>
+            </MapMarker>
           ))}
+
           {bounds && <RecenterMap bounds={bounds} />}
         </MapContainer>
       ) : (

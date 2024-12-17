@@ -1,4 +1,5 @@
 // frontend/src/pages/Components/MapMarker.jsx
+import React from 'react';
 import L from 'leaflet';
 import { Marker } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -54,8 +55,22 @@ const markerIcons = {
 };
 
 export const MapMarker = ({ position, type = 'default', children }) => {
+  // Add event handlers for hover effects
+  const eventHandlers = {
+    mouseover: (e) => {
+      e.target.openPopup();
+    },
+    mouseout: (e) => {
+      e.target.closePopup();
+    }
+  };
+
   return (
-    <Marker position={position} icon={markerIcons[type] || markerIcons.default}>
+    <Marker 
+      position={position} 
+      icon={markerIcons[type] || markerIcons.default}
+      eventHandlers={eventHandlers}
+    >
       {children}
     </Marker>
   );

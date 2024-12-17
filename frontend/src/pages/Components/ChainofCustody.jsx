@@ -3,6 +3,18 @@
 import React, { useState } from 'react';
 import { PlusIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 
+// Move getTimeAgo outside of components so it can be used by both
+const getTimeAgo = (timestamp) => {
+  const now = new Date();
+  const eventTime = new Date(timestamp);
+  const diffInMinutes = Math.floor((now - eventTime) / (1000 * 60));
+  
+  const hours = Math.floor(diffInMinutes / 60);
+  const minutes = diffInMinutes % 60;
+  
+  return `${hours.toString().padStart(2, '0')}hr ${minutes.toString().padStart(2, '0')}m ago`;
+};
+
 // TimelineEvent Component
 const TimelineEvent = ({ event, isFirst }) => {
   const formattedDate = new Date(event.timestamp).toLocaleString('en-US', {
@@ -14,20 +26,9 @@ const TimelineEvent = ({ event, isFirst }) => {
     timeZoneName: 'short'
   });
   
-  const getTimeAgo = (timestamp) => {
-    const now = new Date();
-    const eventTime = new Date(timestamp);
-    const diffInMinutes = Math.floor((now - eventTime) / (1000 * 60));
-    
-    const hours = Math.floor(diffInMinutes / 60);
-    const minutes = diffInMinutes % 60;
-    
-    return `${hours.toString().padStart(2, '0')}hr ${minutes.toString().padStart(2, '0')}m ago`;
-  };
+  const timeAgo = getTimeAgo(event.timestamp);
 
   const cleanDescription = event.description.replace(/^(Location update: |Departed from |Arrived at )/, '');
-
-  const timeAgo = getTimeAgo(event.timestamp);
 
   const getEventColor = (type) => {
     switch (type) {
@@ -80,6 +81,7 @@ const ChainOfCustody = ({ shipment, timeline = [] }) => {
   const [customNotes, setCustomNotes] = useState([]);
   const [showNoteModal, setShowNoteModal] = useState(false);
   const [noteText, setNoteText] = useState('');
+  const [showAiSummary, setShowAiSummary] = useState(false);
 
   // Helper function to calculate distance - define this first
   const calculateDistance = (point1, point2) => {
@@ -168,6 +170,26 @@ const ChainOfCustody = ({ shipment, timeline = [] }) => {
       return event.type === selectedType.replace(' Updates', '').replace(' Alerts', '');
     });
 
+  const generateAiSummary = () => {
+    const events = filteredEvents;
+    const totalEvents = events.length;
+    const lastLocation = events.find(e => e.type === 'Location')?.description;
+    const hasAlerts = events.some(e => e.type === 'Alert');
+    const isOnTime = events.some(e => e.type === 'AI Rec' && e.description.includes('on schedule'));
+    
+    return {
+      eventCount: totalEvents,
+      timeframe: events.length > 0 ? getTimeAgo(events[events.length - 1].timestamp) : 'N/A',
+      currentStatus: lastLocation || 'Location unknown',
+      riskLevel: hasAlerts ? 'High' : isOnTime ? 'Low' : 'Medium',
+      recommendation: isOnTime 
+        ? 'Shipment is progressing as expected. Continue monitoring.'
+        : hasAlerts 
+        ? 'Immediate attention required. Check alerts for details.'
+        : 'Regular monitoring recommended.',
+    };
+  };
+
   return (
     <div className="flex flex-col rounded-none max-w-[685px]">
       {/* Header Section */}
@@ -220,6 +242,7 @@ const ChainOfCustody = ({ shipment, timeline = [] }) => {
         {/* Action Buttons */}
         <div className="flex gap-2 self-end mt-7 text-xs text-black">
           <button 
+            onClick={() => setShowAiSummary(true)}
             className="px-3.5 py-2.5 rounded-xl bg-neutral-100 flex items-center justify-center"
             tabIndex="0"
           >
@@ -258,47 +281,6 @@ const ChainOfCustody = ({ shipment, timeline = [] }) => {
                 </button>
               </div>
 
-              {/* Sensor Data Visualization */}
-              {shipment?.deviceStatus && (
-                <div className="grid grid-cols-3 gap-2 mb-3 p-2 bg-neutral-50 rounded-lg">
-                  {/* Temperature */}
-                  <div className="flex flex-col items-center">
-                    <div className="text-xs text-neutral-600 mb-1">Temp</div>
-                    <div className={`text-sm font-medium ${
-                      shipment.deviceStatus.temperature > 25 ? 'text-red-500' : 
-                      shipment.deviceStatus.temperature < 15 ? 'text-blue-500' : 
-                      'text-green-500'
-                    }`}>
-                      {shipment.deviceStatus.temperature}°C
-                    </div>
-                  </div>
-
-                  {/* Battery */}
-                  <div className="flex flex-col items-center">
-                    <div className="text-xs text-neutral-600 mb-1">Battery</div>
-                    <div className="w-6 h-3 border border-neutral-400 rounded-sm relative">
-                      <div 
-                        className={`absolute left-0 top-0 bottom-0 ${
-                          shipment.deviceStatus.batteryLevel > 60 ? 'bg-green-500' :
-                          shipment.deviceStatus.batteryLevel > 20 ? 'bg-yellow-500' :
-                          'bg-red-500'
-                        }`}
-                        style={{ width: `${shipment.deviceStatus.batteryLevel}%` }}
-                      />
-                    </div>
-                    <div className="text-xs mt-1">{shipment.deviceStatus.batteryLevel}%</div>
-                  </div>
-
-                  {/* Humidity */}
-                  <div className="flex flex-col items-center">
-                    <div className="text-xs text-neutral-600 mb-1">Humidity</div>
-                    <div className="text-sm font-medium">
-                      {shipment.deviceStatus.humidity || 'N/A'}%
-                    </div>
-                  </div>
-                </div>
-              )}
-
               <textarea
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
@@ -325,6 +307,70 @@ const ChainOfCustody = ({ shipment, timeline = [] }) => {
             </div>
           </div>
         </>
+      )}
+
+      {/* AI Summary Modal */}
+      {showAiSummary && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[1000]">
+          <div className="bg-white rounded-xl p-6 w-[400px] relative z-[1001]">
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex items-center gap-2">
+                <img
+                  src="/brain.png"
+                  alt=""
+                  className="w-5 h-5 object-contain"
+                />
+                <h3 className="text-lg font-bold text-[#6391FF]">AI Summary</h3>
+              </div>
+              <button
+                onClick={() => setShowAiSummary(false)}
+                className="text-neutral-400 hover:text-neutral-600"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Summary Content */}
+            {(() => {
+              const summary = generateAiSummary();
+              return (
+                <div className="space-y-4">
+                  <div className="bg-blue-50 p-4 rounded-lg">
+                    <div className="text-sm font-medium mb-2">Quick Overview</div>
+                    <div className="text-xs text-neutral-600">
+                      Analyzed {summary.eventCount} events over the past {summary.timeframe}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-neutral-600">Current Status:</span>
+                      <span className="text-sm font-medium">{summary.currentStatus}</span>
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-neutral-600">Risk Level:</span>
+                      <span className={`text-sm font-medium ${
+                        summary.riskLevel === 'High' ? 'text-red-500' :
+                        summary.riskLevel === 'Medium' ? 'text-yellow-500' :
+                        'text-green-500'
+                      }`}>
+                        {summary.riskLevel}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="bg-neutral-50 p-4 rounded-lg">
+                    <div className="text-sm font-medium mb-2">AI Recommendation</div>
+                    <div className="text-sm text-neutral-600">
+                      {summary.recommendation}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
       )}
 
       <div className="mt-3 w-full border border-solid border-neutral-600 border-opacity-50 min-h-[1px] max-md:max-w-full" />

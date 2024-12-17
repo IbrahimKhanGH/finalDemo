@@ -121,7 +121,7 @@ const SensorVisualModal = ({ isOpen, onClose, sensorData, onRefresh }) => {
           <div className="grid grid-cols-3 gap-6 mb-8">
             {/* Temperature Card */}
             <div className="bg-neutral-50 p-6 rounded-lg">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <img src="/temp.png" alt="Temperature" className="w-5 h-5" />
                   <span className="text-sm font-medium">Temperature</span>
@@ -130,40 +130,64 @@ const SensorVisualModal = ({ isOpen, onClose, sensorData, onRefresh }) => {
               <div className={`text-3xl font-bold ${getStatusColor(sensorData.temperature, 'temperature')}`}>
                 {sensorData.temperature || 'N/A'}°C
               </div>
-              <div className="text-xs text-neutral-500 mt-1">
+              <div className="text-xs text-neutral-500 mt-2">
                 Normal range: 10°C - 30°C
+              </div>
+              <div className={`text-sm mt-2 ${getStatusColor(sensorData.temperature, 'temperature')}`}>
+                {sensorData.temperature > 30 ? 'High temperature alert' : 
+                 sensorData.temperature < 10 ? 'Low temperature alert' : 
+                 'Temperature normal'}
               </div>
             </div>
 
             {/* Humidity Card */}
-            <div className="bg-neutral-50 p-4 rounded-lg">
-              <div className="flex items-center justify-between mb-2">
+            <div className="bg-neutral-50 p-6 rounded-lg">
+              <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <img src="/humidity.png" alt="Humidity" className="w-5 h-5" />
                   <span className="text-sm font-medium">Humidity</span>
                 </div>
               </div>
-              <div className={`text-2xl font-bold ${getStatusColor(sensorData.humidity, 'humidity')}`}>
+              <div className={`text-3xl font-bold ${getStatusColor(sensorData.humidity, 'humidity')}`}>
                 {sensorData.humidity || 'N/A'}%
               </div>
-              <div className="text-xs text-neutral-500 mt-1">
+              <div className="text-xs text-neutral-500 mt-2">
                 Normal range: 30% - 70%
+              </div>
+              <div className={`text-sm mt-2 ${getStatusColor(sensorData.humidity, 'humidity')}`}>
+                {sensorData.humidity > 70 ? 'High humidity alert' : 
+                 sensorData.humidity < 30 ? 'Low humidity alert' : 
+                 'Humidity normal'}
               </div>
             </div>
 
             {/* Battery Card */}
             <div className="bg-neutral-50 p-6 rounded-lg">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <img src="/battery.png" alt="Battery" className="w-5 h-5" />
                   <span className="text-sm font-medium">Battery</span>
                 </div>
               </div>
-              <div className={`text-3xl font-bold ${getStatusColor(sensorData.batteryLevel, 'battery')}`}>
-                {sensorData.batteryLevel || 'N/A'}%
+              <div className="flex items-center gap-2">
+                <div className="w-12 h-6 border-2 border-neutral-400 rounded-sm relative">
+                  <div 
+                    className={`absolute left-0 top-0 bottom-0 ${
+                      sensorData.batteryLevel > 60 ? 'bg-green-500' :
+                      sensorData.batteryLevel > 20 ? 'bg-yellow-500' :
+                      'bg-red-500'
+                    }`}
+                    style={{ width: `${sensorData.batteryLevel}%` }}
+                  />
+                </div>
+                <span className={`text-3xl font-bold ${getStatusColor(sensorData.batteryLevel, 'battery')}`}>
+                  {sensorData.batteryLevel || 'N/A'}%
+                </span>
               </div>
-              <div className="text-xs text-neutral-500 mt-1">
-                {sensorData.batteryLevel > 30 ? 'Good' : 'Low'} battery level
+              <div className="text-xs text-neutral-500 mt-2">
+                {sensorData.batteryLevel > 70 ? 'Good battery level' : 
+                 sensorData.batteryLevel > 30 ? 'Moderate battery level' : 
+                 'Low battery alert'}
               </div>
               <div className="text-sm text-neutral-600 mt-2">
                 {sensorData.estimatedBatteryLife ? (

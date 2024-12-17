@@ -220,7 +220,7 @@ const ShipmentOverview = ({ shipment }) => {
               className="pl-[120px] mt-2 flex items-center gap-2 cursor-pointer hover:opacity-80"
               onClick={() => setShowVisualData(!showVisualData)}
             >
-              <span className="text-xs text-neutral-600 italic mt-[2px]">Detailed report</span>
+              <span className="text-xs text-gray-600 font-bold italic mt-[2px]">Detailed report</span>
               <img
                 src="/analytics.png"
                 alt="Analytics"
