@@ -4,6 +4,12 @@ import React from 'react';
 import ShipmentCard from './ShipmentCard';
 
 const ShipmentList = ({ shipments, selectedShipment, onShipmentSelect }) => {
+  console.log('📦 All Shipments Data:', shipments.map(shipment => ({
+    id: shipment.shipmentId,
+    origin: shipment.origin,
+    destination: shipment.destination
+  })));
+
   return (
     <div className="w-full">
       {/* Shipment Cards Container */}

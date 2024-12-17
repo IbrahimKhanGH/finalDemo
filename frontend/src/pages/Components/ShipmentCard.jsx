@@ -85,22 +85,90 @@ const StatusBadge = ({ text, type, color }) => {
   );
 };
 
+// First, define the state abbreviations mapping
+const stateInitials = {
+  'Alabama': 'AL',
+  'Alaska': 'AK',
+  'Arizona': 'AZ',
+  'Arkansas': 'AR',
+  'California': 'CA',
+  'Colorado': 'CO',
+  'Connecticut': 'CT',
+  'Delaware': 'DE',
+  'Florida': 'FL',
+  'Georgia': 'GA',
+  'Hawaii': 'HI',
+  'Idaho': 'ID',
+  'Illinois': 'IL',
+  'Indiana': 'IN',
+  'Iowa': 'IA',
+  'Kansas': 'KS',
+  'Kentucky': 'KY',
+  'Louisiana': 'LA',
+  'Maine': 'ME',
+  'Maryland': 'MD',
+  'Massachusetts': 'MA',
+  'Michigan': 'MI',
+  'Minnesota': 'MN',
+  'Mississippi': 'MS',
+  'Missouri': 'MO',
+  'Montana': 'MT',
+  'Nebraska': 'NE',
+  'Nevada': 'NV',
+  'New Hampshire': 'NH',
+  'New Jersey': 'NJ',
+  'New Mexico': 'NM',
+  'New York': 'NY',
+  'North Carolina': 'NC',
+  'North Dakota': 'ND',
+  'Ohio': 'OH',
+  'Oklahoma': 'OK',
+  'Oregon': 'OR',
+  'Pennsylvania': 'PA',
+  'Rhode Island': 'RI',
+  'South Carolina': 'SC',
+  'South Dakota': 'SD',
+  'Tennessee': 'TN',
+  'Texas': 'TX',
+  'Utah': 'UT',
+  'Vermont': 'VT',
+  'Virginia': 'VA',
+  'Washington': 'WA',
+  'West Virginia': 'WV',
+  'Wisconsin': 'WI',
+  'Wyoming': 'WY'
+};
+
 // ShipmentDetails Component
 const ShipmentDetails = ({
   label,
   location,
   timestamp,
   isOrigin,
-  originPostalCode,
+  previousPostalCode
 }) => {
-  const formatLocation = (location, fallbackPostalCode = "") => {
-    if (!location) return "Unknown";
-    if (typeof location === "object") {
-      const { state, postalCode } = location;
-      const stateAbbr = getStateAbbreviation(state);
-      return `${stateAbbr},${postalCode || fallbackPostalCode}`.trim();
+  const formatLocation = (location) => {
+    if (!location?.address) return "Unknown";
+    const { state, postalCode } = location.address;
+    
+    // Handle missing postal code
+    let finalPostalCode = postalCode;
+    if (!finalPostalCode) {
+      if (previousPostalCode) {
+        // Use previous postal code if available
+        finalPostalCode = previousPostalCode;
+      } else if (location.coordinates) {
+        // If we have coordinates, use them to create a pseudo postal code
+        const { latitude, longitude } = location.coordinates;
+        finalPostalCode = `${Math.abs(latitude).toFixed(1)}°${latitude >= 0 ? 'N' : 'S'}`; 
+      } else {
+        finalPostalCode = '---';
+      }
     }
-    return location;
+    
+    // Convert state name to two-letter abbreviation
+    const stateAbbr = state.length > 2 ? stateInitials[state] || state : state;
+    return `${finalPostalCode}, ${stateAbbr}`;
   };
 
   const formatTimestamp = (timestamp) => {
@@ -108,16 +176,24 @@ const ShipmentDetails = ({
     try {
       const date = new Date(timestamp);
       if (isNaN(date.getTime())) return "N/A";
-      const dateStr = `${date.getMonth() + 1}/${date.getDate()}/${date
-        .getFullYear()
-        .toString()
-        .slice(-2)}`;
-      const timeStr = date.toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true,
+      
+      const dateStr = date.toLocaleDateString('en-US', {
+        month: '2-digit',
+        day: '2-digit',
+        year: '2-digit'
       });
-      return `${dateStr} at ${timeStr}`;
+
+      const timeStr = date.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+
+      const offset = -date.getTimezoneOffset() / 60;
+      const timeZone = `GMT${offset >= 0 ? '+' : ''}${offset}`;
+
+      return `${dateStr} at ${timeStr} (${timeZone})`;
     } catch (error) {
       console.error("Error formatting timestamp:", error);
       return "N/A";
@@ -126,18 +202,16 @@ const ShipmentDetails = ({
 
   return (
     <div className="flex items-start">
-      <div className="text-[10px] font-bold text-black min-w-[70px]">
+      <div className="text-[9px] font-bold text-black min-w-[70px]">
         {label}
       </div>
       <div className="flex flex-col text-neutral-500">
-        <div className="text-[9px] flex items-center">
-          <span className="min-w-[50px]">
-            {formatLocation(location, !isOrigin ? originPostalCode : "")}
+        <div className="text-[8px] flex items-center">
+          <span className="mr-3">{formatLocation(location)}</span>
+          <span className="text-[7px] flex">
+            <span className="w-[34px]">{isOrigin ? "Shipped" : "ETA"}</span>
+            <span className="ml-0.5">{formatTimestamp(timestamp)}</span>
           </span>
-          <div className="flex items-center">
-            <span className="min-w-[45px]">{isOrigin ? "Shipped" : "ETA"}</span>
-            <span>{timestamp ? formatTimestamp(timestamp) : "N/A"}</span>
-          </div>
         </div>
       </div>
     </div>
@@ -275,15 +349,16 @@ const ShipmentCard = ({ shipment, onSelect, isSelected }) => {
             <ShipmentDetails
               label="Origin"
               location={shipment.origin}
-              timestamp={shipment.origin?.datetime}
+              timestamp={shipment.shippedDateTime}
               isOrigin={true}
+              previousPostalCode={shipment.origin?.address?.postalCode}
             />
             <ShipmentDetails
               label="Destination"
               location={shipment.destination}
-              timestamp={shipment.destination?.datetime}
+              timestamp={shipment.etaDateTime}
               isOrigin={false}
-              originPostalCode={shipment.origin?.postalCode}
+              previousPostalCode={shipment.origin?.address?.postalCode}
             />
           </div>
         </div>
