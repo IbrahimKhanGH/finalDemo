@@ -285,9 +285,7 @@ const Dashboard = () => {
               )}
             </div>
           </div>
-          <div className="flex gap-4">
-            {/* Right side components */}
-          </div>
+          <div className="flex gap-4">{/* Right side components */}</div>
         </div>
 
         {/* Main Grid Layout */}
@@ -364,7 +362,10 @@ const Dashboard = () => {
                       <div className="flex-1 overflow-auto">
                         <ShipmentOverview shipment={selectedShipment} />
                       </div>
-                      <div className="w-[250px] h-full" style={{ minHeight: 0 }}>
+                      <div
+                        className="w-[250px] h-full relative z-[999]"
+                        style={{ minHeight: 0 }}
+                      >
                         <ShipmentMap shipment={selectedShipment} />
                       </div>
                     </div>
@@ -380,6 +381,7 @@ const Dashboard = () => {
                     {/* Chain of Custody */}
                     <div className="transition-all duration-300 ease-in-out">
                       <ChainOfCustody
+                        shipment={selectedShipment}
                         timeline={selectedShipment.chainOfCustody}
                         onAddUpdate={() => {
                           /* Add update handler */
