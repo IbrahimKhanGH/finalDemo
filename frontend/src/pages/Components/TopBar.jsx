@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 const TopBar = ({ 
   searchTerm, 
@@ -6,8 +6,67 @@ const TopBar = ({
   filterType, 
   setFilterType, 
   showFilterMenu, 
-  setShowFilterMenu 
+  setShowFilterMenu,
+  fromDate,
+  setFromDate,
+  toDate,
+  setToDate 
 }) => {
+  const [showDateFilters, setShowDateFilters] = useState(false);
+  const [tempFromDate, setTempFromDate] = useState(fromDate);
+  const [tempToDate, setTempToDate] = useState(toDate);
+  const [activeFilters, setActiveFilters] = useState([]);
+
+  // Format date for display
+  const formatDateForButton = () => {
+    if (!fromDate && !toDate) return 'Date Range';
+    if (fromDate && !toDate) return `From ${fromDate.slice(5)}`; // Show MM-DD
+    if (!fromDate && toDate) return `Until ${toDate.slice(5)}`;
+    return `${fromDate.slice(5)} - ${toDate.slice(5)}`; // Show MM-DD - MM-DD
+  };
+
+  const handleDateApply = () => {
+    // Validate dates
+    if (tempFromDate && tempToDate && new Date(tempFromDate) > new Date(tempToDate)) {
+      alert('From date cannot be after To date');
+      return;
+    }
+    
+    setFromDate(tempFromDate);
+    setToDate(tempToDate);
+    setShowDateFilters(false);
+  };
+
+  const handleFilterClick = (value) => {
+    if (value === 'all') {
+      setActiveFilters([]);
+      setFilterType('all');
+    } else if (activeFilters.includes(value)) {
+      // Remove filter if already active
+      const newFilters = activeFilters.filter(f => f !== value);
+      setActiveFilters(newFilters);
+      setFilterType(newFilters.length ? newFilters[newFilters.length - 1] : 'all');
+    } else {
+      // Add new filter
+      const newFilters = [...activeFilters, value];
+      setActiveFilters(newFilters);
+      setFilterType(value);
+    }
+    setShowFilterMenu(false);
+  };
+
+  const removeFilter = (filterToRemove) => {
+    const newFilters = activeFilters.filter(f => f !== filterToRemove);
+    setActiveFilters(newFilters);
+    setFilterType(newFilters.length ? newFilters[newFilters.length - 1] : 'all');
+  };
+
+  // Update temp dates when main dates change
+  useEffect(() => {
+    setTempFromDate(fromDate);
+    setTempToDate(toDate);
+  }, [fromDate, toDate]);
+
   return (
     <div className="flex justify-between px-6 py-4">
       <div className="flex gap-5 self-start text-xs">
@@ -38,23 +97,7 @@ const TopBar = ({
                 alt=""
                 className="object-contain shrink-0 w-[17px] h-[17px]"
               />
-              <span className="truncate">
-                {filterType === "all"
-                  ? "All filters"
-                  : filterType === "onTime"
-                  ? "On Time"
-                  : filterType === "delayed"
-                  ? "Delayed"
-                  : filterType === "highRisk"
-                  ? "High Risk"
-                  : filterType === "mediumRisk"
-                  ? "Medium Risk"
-                  : filterType === "lowRisk"
-                  ? "Low Risk"
-                  : filterType === "detected"
-                  ? "Detected"
-                  : "All filters"}
-              </span>
+              <span className="truncate">All filters</span>
             </div>
             <img
               src="/down.png"
@@ -79,12 +122,9 @@ const TopBar = ({
                   <button
                     key={option.value}
                     className={`block w-full text-left px-4 py-2 text-sm hover:bg-neutral-100 transition-colors ${
-                      filterType === option.value ? "bg-neutral-200" : ""
+                      activeFilters.includes(option.value) ? "bg-neutral-200" : ""
                     }`}
-                    onClick={() => {
-                      setFilterType(option.value);
-                      setShowFilterMenu(false);
-                    }}
+                    onClick={() => handleFilterClick(option.value)}
                   >
                     {option.label}
                   </button>
@@ -93,8 +133,120 @@ const TopBar = ({
             </div>
           )}
         </div>
+
+        <div className="relative w-[200px]">
+          <button
+            onClick={() => setShowDateFilters(!showDateFilters)}
+            className="flex items-center justify-between w-full px-2.5 py-2 rounded-xl bg-neutral-100 shadow-sm hover:shadow-md transition-shadow duration-200"
+          >
+            <div className="flex items-center gap-3.5">
+              <img
+                src="/calendar.png"
+                alt=""
+                className="object-contain shrink-0 w-[17px] h-[17px]"
+              />
+              <span className="truncate text-xs">
+                {formatDateForButton()}
+              </span>
+            </div>
+            <img
+              src="/down.png"
+              alt=""
+              className="w-[13px] h-[13px] object-contain flex-shrink-0"
+            />
+          </button>
+
+          {/* Date Filter Dropdown */}
+          {showDateFilters && (
+            <div className="absolute top-full mt-2 right-0 w-full bg-white rounded-xl shadow-lg z-10 p-4">
+              <div className="space-y-4">
+                <div className="flex flex-col gap-2">
+                  <label className="text-xs text-neutral-600">From Date</label>
+                  <input
+                    type="date"
+                    value={tempFromDate || ''}
+                    onChange={(e) => setTempFromDate(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border rounded-lg outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="text-xs text-neutral-600">To Date</label>
+                  <input
+                    type="date"
+                    value={tempToDate || ''}
+                    onChange={(e) => setTempToDate(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border rounded-lg outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button
+                    onClick={() => {
+                      setTempFromDate('');
+                      setTempToDate('');
+                      setFromDate('');
+                      setToDate('');
+                      setShowDateFilters(false);
+                    }}
+                    className="px-3 py-1.5 text-xs rounded-lg bg-neutral-100"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    onClick={handleDateApply}
+                    className="px-3 py-1.5 text-xs text-white rounded-lg bg-blue-500"
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-      <div className="flex gap-4">{/* Right side components */}</div>
+
+      <div className="flex items-center gap-4">
+        {(activeFilters.length > 0 || fromDate || toDate) && (
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="text-xs text-neutral-600">Active filters:</div>
+            {activeFilters.map((filter) => (
+              <div key={filter} className="flex items-center bg-neutral-600 rounded-xl px-3 py-1.5 text-white text-xs">
+                <span className="mr-2">
+                  {filter === "onTime" ? "On Time" :
+                   filter === "delayed" ? "Delayed" :
+                   filter === "highRisk" ? "High Risk" :
+                   filter === "mediumRisk" ? "Medium Risk" :
+                   filter === "lowRisk" ? "Low Risk" :
+                   filter === "detected" ? "Detected" : ""}
+                </span>
+                <button 
+                  onClick={() => removeFilter(filter)}
+                  className="hover:text-neutral-300"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            {(fromDate || toDate) && (
+              <div className="flex items-center bg-neutral-600 rounded-xl px-3 py-1.5 text-white text-xs">
+                <span className="mr-2">
+                  {fromDate && !toDate ? `From ${fromDate}` :
+                   !fromDate && toDate ? `Until ${toDate}` :
+                   `${fromDate} - ${toDate}`}
+                </span>
+                <button 
+                  onClick={() => {
+                    setFromDate('');
+                    setToDate('');
+                  }}
+                  className="hover:text-neutral-300"
+                >
+                  ×
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

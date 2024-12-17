@@ -5,6 +5,9 @@ import { MapContainer, TileLayer, Marker, Popup, useMap, Polyline } from 'react-
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { MapMarker } from './MapMarker';
+import StatusBadge from './StatusBadge';
+import { PhoneIcon } from "@heroicons/react/24/solid";
+
 
 // Fix Leaflet's default icon paths
 delete L.Icon.Default.prototype._getIconUrl;
@@ -115,55 +118,112 @@ const ShipmentMap = ({ shipment }) => {
   const completedRouteStyle = { color: '#9CA3AF', weight: 3, dashArray: '5, 10' }; // Gray dashed line
   const remainingRouteStyle = { color: '#10B981', weight: 3, dashArray: '5, 10' }; // Green dashed line
 
+  // Get status badges from shipment data
+  const statusBadges = [
+    {
+      text: shipment.status?.excursion === "High risk" ? "High Risk" :
+            shipment.status?.excursion === "Medium risk" ? "Medium Risk" : "No Risk",
+      color: shipment.status?.excursion === "High risk" ? "red" :
+             shipment.status?.excursion === "Medium risk" ? "yellow" : "green"
+    },
+    {
+      text: `${shipment.deviceStatus?.batteryLevel || 'N/A'}%`,
+      type: "battery"
+    },
+    {
+      text: shipment.status?.onTime ? "On Time" : "Delayed",
+      color: shipment.status?.onTime ? "green" : "red"
+    }
+  ];
+
   return (
-    <div className="w-full h-full rounded-lg overflow-hidden" style={{ height: '100%' }}>
-      {markers.length > 0 ? (
-        <MapContainer
-          center={bounds ? bounds.getCenter() : defaultCenter}
-          zoom={defaultZoom}
-          className="h-full"
-          style={{ 
-            height: '100%', 
-            width: '100%',
-            minHeight: '0', 
-            maxHeight: '100%'
-          }}
-          scrollWheelZoom={true}
-          zoomControl={false}
-          attributionControl={false}
-        >
-          <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          
-          {/* Draw completed route (origin to current) */}
-          {completedRoute.length > 0 && (
-            <Polyline positions={completedRoute} pathOptions={completedRouteStyle} />
-          )}
-
-          {/* Draw remaining route (current to destination) */}
-          {remainingRoute.length > 0 && (
-            <Polyline positions={remainingRoute} pathOptions={remainingRouteStyle} />
-          )}
-
-          {/* Markers */}
-          {markers.map((marker, index) => (
-            <MapMarker
-              key={index}
-              position={marker.position}
-              type={marker.description.toLowerCase().replace(' ', '_')}
-            >
-              <Popup>{marker.description}</Popup>
-            </MapMarker>
+    <div className="flex flex-col w-full h-full">
+      {/* Status Badges and Truck Icon Section */}
+      <div className="flex flex-col items-end mb-4">
+        {/* Status Badges */}
+        <div className="flex gap-1.5 items-center justify-end w-[205px] mb-4">
+          {statusBadges.map((badge, index) => (
+            <StatusBadge key={index} {...badge} size="medium" />
           ))}
-
-          {bounds && <RecenterMap bounds={bounds} />}
-        </MapContainer>
-      ) : (
-        <div className="flex items-center justify-center h-full">
-          <p className="text-gray-500">No location data available for this shipment.</p>
         </div>
-      )}
+        
+        {/* Truck Icon and Line */}
+        <div className="flex flex-col items-center w-[205px]">
+          <div className="flex flex-col items-center w-[140px]">
+            <img
+              src="/truck.png"
+              alt="Truck icon"
+              className="object-contain w-8 aspect-[2.87]"
+            />
+            <div className="mt-1.5 w-[205px] rounded-xl border-[1.5px] border-green-600 border-solid min-h-[2px]" />
+          </div>
+        </div>
+      </div>
+
+      {/* Courier Info Section */}
+      <div className="bg-neutral-100 rounded-md p-3 mb-4 w-[205px] ml-auto">
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <div className="font-bold text-sm">Courier</div>
+            <div className="font-bold text-sm">WC</div>
+            <div className="text-xs">Jessica Tom</div>
+            <div className="flex items-center gap-1 text-xs">
+              <span>+1578-898-9176</span>
+              <PhoneIcon className="w-[15px] h-[15px] text-neutral-600" />
+            </div>
+          </div>
+          <img
+            src="/courier.png"
+            alt="Courier"
+            className="w-10 h-10 rounded-full ml-4"
+          />
+        </div>
+      </div>
+
+      {/* Map Section */}
+      <div className="flex-1 rounded-lg overflow-hidden">
+        {markers.length > 0 ? (
+          <MapContainer
+            center={bounds ? bounds.getCenter() : defaultCenter}
+            zoom={defaultZoom}
+            className="h-full"
+            style={{ height: '100%', width: '100%' }}
+            scrollWheelZoom={true}
+            zoomControl={false}
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            
+            {/* Draw completed route (origin to current) */}
+            {completedRoute.length > 0 && (
+              <Polyline positions={completedRoute} pathOptions={completedRouteStyle} />
+            )}
+
+            {/* Draw remaining route (current to destination) */}
+            {remainingRoute.length > 0 && (
+              <Polyline positions={remainingRoute} pathOptions={remainingRouteStyle} />
+            )}
+
+            {/* Markers */}
+            {markers.map((marker, index) => (
+              <MapMarker
+                key={index}
+                position={marker.position}
+                type={marker.description.toLowerCase().replace(' ', '_')}
+              >
+                <Popup>{marker.description}</Popup>
+              </MapMarker>
+            ))}
+
+            {bounds && <RecenterMap bounds={bounds} />}
+          </MapContainer>
+        ) : (
+          <div className="flex items-center justify-center h-full">
+            <p className="text-gray-500">No location data available for this shipment.</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

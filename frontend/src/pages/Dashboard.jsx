@@ -1,6 +1,6 @@
 // src/components/Dashboard.jsx
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useShipmentsContext } from "../contexts/ShipmentsContext";
 import ShipmentList from "./Components/ShipmentList";
 import ShipmentOverview from "./Components/ShipmentOverview";
@@ -171,6 +171,8 @@ const Dashboard = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [showFilterMenu, setShowFilterMenu] = useState(false);
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
 
   // Select initial shipment if not selected
   useEffect(() => {
@@ -195,7 +197,60 @@ const Dashboard = () => {
   //   if (loading) return <LoadingScreen isInitial={true} />;
   if (error) return <div className="text-red-500">Error: {error}</div>;
 
-  const filteredShipments = filterShipments(shipments, searchTerm, filterType);
+  // Filter shipments based on search, type, and dates
+  const filteredShipments = useMemo(() => {
+    return shipments.filter(shipment => {
+      // First apply search filter
+      const matchesSearch = searchTerm
+        ? shipment.shipmentId.toLowerCase().includes(searchTerm.toLowerCase())
+        : true;
+
+      // Then apply type filter
+      let matchesType = filterType === 'all';
+      switch (filterType) {
+        case 'onTime':
+          matchesType = shipment.status?.onTime === true;
+          break;
+        case 'delayed':
+          matchesType = shipment.status?.onTime === false;
+          break;
+        case 'highRisk':
+          matchesType = shipment.status?.excursion === "High risk";
+          break;
+        case 'mediumRisk':
+          matchesType = shipment.status?.excursion === "Medium risk";
+          break;
+        case 'lowRisk':
+          matchesType = shipment.status?.excursion === "Low risk";
+          break;
+        case 'detected':
+          matchesType = shipment.status?.detected === true;
+          break;
+      }
+
+      // Then apply date filters
+      const shipmentDate = new Date(shipment.shippedDateTime);
+      const matchesFromDate = fromDate 
+        ? shipmentDate >= new Date(fromDate) 
+        : true;
+      const matchesToDate = toDate 
+        ? shipmentDate <= new Date(toDate) 
+        : true;
+
+      return matchesSearch && matchesType && matchesFromDate && matchesToDate;
+    });
+  }, [shipments, searchTerm, filterType, fromDate, toDate]);
+
+  // Log whenever date filters change
+  useEffect(() => {
+    console.log('Date filter values changed:', {
+      fromDate,
+      toDate,
+      parsedFromDate: fromDate ? new Date(fromDate).toISOString() : 'none',
+      parsedToDate: toDate ? new Date(toDate).toISOString() : 'none'
+    });
+  }, [fromDate, toDate]);
+
   const stats = calculateStats(shipments);
 
   return (
@@ -215,6 +270,10 @@ const Dashboard = () => {
           setFilterType={setFilterType}
           showFilterMenu={showFilterMenu}
           setShowFilterMenu={setShowFilterMenu}
+          fromDate={fromDate}
+          setFromDate={setFromDate}
+          toDate={toDate}
+          setToDate={setToDate}
         />
 
         {/* Main Grid Layout */}
@@ -287,12 +346,12 @@ const Dashboard = () => {
                 {selectedShipment ? (
                   <>
                     {/* Map and Overview Row */}
-                    <div className="flex gap-6 h-[350px] px-2">
+                    <div className="flex gap-3 h-[350px] px-2">
                       <div className="flex-1 overflow-auto">
                         <ShipmentOverview shipment={selectedShipment} />
                       </div>
                       <div
-                        className="w-[250px] h-full relative z-[999]"
+                        className="w-[239px] h-full relative z-[999]"
                         style={{ minHeight: 0 }}
                       >
                         <ShipmentMap shipment={selectedShipment} />
@@ -334,3 +393,4 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+  

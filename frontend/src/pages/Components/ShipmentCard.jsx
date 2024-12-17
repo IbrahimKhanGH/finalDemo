@@ -2,6 +2,7 @@
 
 import React from "react";
 import { PhoneIcon } from "@heroicons/react/24/solid";
+import StatusBadge from './StatusBadge';
 
 // Helper function to get battery color
 const getBatteryColor = (percentage) => {
@@ -18,71 +19,6 @@ const getBatteryStatus = () => {
     text: batteryLevel != null ? `${batteryLevel}` : "Battery N/A",
     type: "battery",
   };
-};
-
-// StatusBadge Component
-const StatusBadge = ({ text, type, color }) => {
-  // Helper function to get background and border colors
-  const getColorClasses = (color) => {
-    switch (color) {
-      case 'red': 
-        return {
-          bg: 'bg-red-100',
-          border: 'border-red-600',
-          text: 'text-red-600'
-        };
-      case 'yellow':
-        return {
-          bg: 'bg-yellow-100',
-          border: 'border-yellow-600',
-          text: 'text-yellow-600'
-        };
-      case 'green':
-        return {
-          bg: 'bg-green-100',
-          border: 'border-green-600',
-          text: 'text-green-600'
-        };
-      default:
-        return {
-          bg: 'bg-gray-100',
-          border: 'border-gray-600',
-          text: 'text-gray-600'
-        };
-    }
-  };
-
-  // Special handling for battery percentage
-  if (type === "battery" && text !== "Battery N/A") {
-    const percentage = parseFloat(text);
-    const batteryColor = getBatteryColor(percentage);
-    const formattedText = `${Math.round(percentage)}%`;
-    const colorClasses = getColorClasses(batteryColor);
-
-    return (
-      <div className="flex flex-col self-stretch my-auto rounded-xl w-[90px]">
-        <div
-          className={`px-2 py-1 rounded-xl border ${colorClasses.bg} ${colorClasses.border} ${colorClasses.text}
-          text-[9px] text-center whitespace-nowrap`}
-        >
-          {formattedText}
-        </div>
-      </div>
-    );
-  }
-
-  // Default badge rendering for non-battery badges
-  const colorClasses = getColorClasses(color);
-  return (
-    <div className="flex flex-col self-stretch my-auto rounded-xl w-[90px]">
-      <div
-        className={`px-2 py-1 rounded-xl border ${colorClasses.bg} ${colorClasses.border} ${colorClasses.text}
-        text-[9px] text-center whitespace-nowrap`}
-      >
-        {text}
-      </div>
-    </div>
-  );
 };
 
 // First, define the state abbreviations mapping
