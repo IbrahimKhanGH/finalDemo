@@ -69,7 +69,7 @@ const TopBar = ({
 
   return (
     <div className="flex justify-between px-6 py-4">
-      <div className="flex gap-5 self-start text-xs">
+      <div className="flex gap-5 items-start text-xs">
         <div className="flex gap-1.5 p-2 w-[200px] rounded-xl bg-neutral-100 shadow-sm hover:shadow-md transition-shadow duration-200">
           <img
             loading="lazy"
@@ -85,24 +85,24 @@ const TopBar = ({
             className="outline-none bg-transparent text-xs w-full"
           />
         </div>
-        <div className="relative w-[200px]">
+        <div className="relative w-[130px]">
           <button
             onClick={() => setShowFilterMenu(!showFilterMenu)}
-            className="flex items-center justify-between w-full px-2.5 py-2 rounded-xl bg-neutral-100 shadow-sm hover:shadow-md transition-shadow duration-200"
+            className="flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl bg-neutral-100 shadow-sm hover:shadow-md transition-shadow duration-200"
           >
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3">
               <img
                 loading="lazy"
                 src="https://cdn.builder.io/api/v1/image/assets/TEMP/41f2240993e5ef18e77932675aa5af14af6e2b985dec2163045b55b45981104a"
                 alt=""
-                className="object-contain shrink-0 w-[17px] h-[17px]"
+                className="object-contain shrink-0 w-[15px] h-[15px]"
               />
               <span className="truncate">All filters</span>
             </div>
             <img
               src="/down.png"
               alt=""
-              className="w-[13px] h-[13px] object-contain flex-shrink-0"
+              className="w-[11px] h-[11px] object-contain flex-shrink-0"
             />
           </button>
 
@@ -134,16 +134,16 @@ const TopBar = ({
           )}
         </div>
 
-        <div className="relative w-[200px]">
+        <div className="relative w-[130px]">
           <button
             onClick={() => setShowDateFilters(!showDateFilters)}
-            className="flex items-center justify-between w-full px-2.5 py-2 rounded-xl bg-neutral-100 shadow-sm hover:shadow-md transition-shadow duration-200"
+            className="flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl bg-neutral-100 shadow-sm hover:shadow-md transition-shadow duration-200"
           >
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3">
               <img
                 src="/calendar.png"
                 alt=""
-                className="object-contain shrink-0 w-[17px] h-[17px]"
+                className="object-contain shrink-0 w-[15px] h-[15px]"
               />
               <span className="truncate text-xs">
                 {formatDateForButton()}
@@ -152,7 +152,7 @@ const TopBar = ({
             <img
               src="/down.png"
               alt=""
-              className="w-[13px] h-[13px] object-contain flex-shrink-0"
+              className="w-[11px] h-[11px] object-contain flex-shrink-0"
             />
           </button>
 
@@ -202,15 +202,30 @@ const TopBar = ({
             </div>
           )}
         </div>
-      </div>
 
-      <div className="flex items-center gap-4">
         {(activeFilters.length > 0 || fromDate || toDate) && (
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="text-xs text-neutral-600">Active filters:</div>
+          <div className="flex items-center gap-2">
+            <button
+              className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#514D4D] text-white shadow-sm hover:shadow-md transition-shadow duration-200 text-xs"
+              onClick={() => {
+                setActiveFilters([]);
+                setFilterType('all');
+                setFromDate('');
+                setToDate('');
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <span>Active Filters</span>
+                <span className="hover:text-neutral-300">×</span>
+              </div>
+            </button>
+            
             {activeFilters.map((filter) => (
-              <div key={filter} className="flex items-center bg-neutral-600 rounded-xl px-3 py-1.5 text-white text-xs">
-                <span className="mr-2">
+              <button
+                key={filter}
+                className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#514D4D] text-white shadow-sm hover:shadow-md transition-shadow duration-200 text-xs"
+              >
+                <span>
                   {filter === "onTime" ? "On Time" :
                    filter === "delayed" ? "Delayed" :
                    filter === "highRisk" ? "High Risk" :
@@ -218,31 +233,34 @@ const TopBar = ({
                    filter === "lowRisk" ? "Low Risk" :
                    filter === "detected" ? "Detected" : ""}
                 </span>
-                <button 
+                <span 
                   onClick={() => removeFilter(filter)}
-                  className="hover:text-neutral-300"
+                  className="hover:text-neutral-300 cursor-pointer"
                 >
                   ×
-                </button>
-              </div>
-            ))}
-            {(fromDate || toDate) && (
-              <div className="flex items-center bg-neutral-600 rounded-xl px-3 py-1.5 text-white text-xs">
-                <span className="mr-2">
-                  {fromDate && !toDate ? `From ${fromDate}` :
-                   !fromDate && toDate ? `Until ${toDate}` :
-                   `${fromDate} - ${toDate}`}
                 </span>
-                <button 
+              </button>
+            ))}
+            
+            {(fromDate || toDate) && (
+              <button
+                className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#514D4D] text-white shadow-sm hover:shadow-md transition-shadow duration-200 text-xs"
+              >
+                <span>
+                  {fromDate && !toDate ? `From ${fromDate.slice(5)}` :
+                   !fromDate && toDate ? `Until ${toDate.slice(5)}` :
+                   `${fromDate.slice(5)} - ${toDate.slice(5)}`}
+                </span>
+                <span 
                   onClick={() => {
                     setFromDate('');
                     setToDate('');
                   }}
-                  className="hover:text-neutral-300"
+                  className="hover:text-neutral-300 cursor-pointer"
                 >
                   ×
-                </button>
-              </div>
+                </span>
+              </button>
             )}
           </div>
         )}
