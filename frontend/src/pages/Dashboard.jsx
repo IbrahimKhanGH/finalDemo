@@ -158,6 +158,9 @@ const ShipmentCard = ({ title, count, iconSrc, statusColor }) => {
   );
 };
 
+// Add this new component for the empty state
+// const EmptyShipmentState = () => ( ... );
+
 const Dashboard = () => {
   const {
     shipments,
@@ -173,13 +176,6 @@ const Dashboard = () => {
   const [showFilterMenu, setShowFilterMenu] = useState(false);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
-
-  // Select initial shipment if not selected
-  useEffect(() => {
-    if (shipments.length > 0 && !selectedShipment) {
-      selectShipment(shipments[0]);
-    }
-  }, [shipments, selectedShipment, selectShipment]);
 
   // Helper function to count shipments by status
   // In Dashboard.jsx
@@ -337,54 +333,40 @@ const Dashboard = () => {
 
           {/* Right Side - Shipment Details */}
           <div className="col-span-6 p-2">
-            <div className="border border-neutral-900 rounded-s p-2 space-y-6">
-              <div
-                className={`transition-opacity duration-300 ease-in-out ${
+            {selectedShipment && (
+              <div className="border border-neutral-900 rounded-s p-2 space-y-6 h-full">
+                <div className={`transition-opacity duration-300 ease-in-out ${
                   loading ? "opacity-50" : "opacity-100"
-                }`}
-              >
-                {selectedShipment ? (
-                  <>
-                    {/* Map and Overview Row */}
-                    <div className="flex gap-3 h-[350px] px-2">
-                      <div className="flex-1 overflow-auto">
-                        <ShipmentOverview shipment={selectedShipment} />
-                      </div>
-                      <div
-                        className="w-[239px] h-full relative z-[999]"
-                        style={{ minHeight: 0 }}
-                      >
-                        <ShipmentMap shipment={selectedShipment} />
-                      </div>
+                }`}>
+                  {/* Map and Overview Row */}
+                  <div className="flex gap-3 h-[350px] px-2">
+                    <div className="flex-1 overflow-auto">
+                      <ShipmentOverview shipment={selectedShipment} />
                     </div>
-
-                    {/* Bottom Border */}
-                    <div className="h-px bg-neutral-600/50 w-full mt-4" />
-
-                    {/* Recommendations */}
-                    <div className="transition-all duration-300 ease-in-out">
-                      <Recommendations shipment={selectedShipment} />
+                    <div className="w-[239px] h-full relative z-[999]" style={{ minHeight: 0 }}>
+                      <ShipmentMap shipment={selectedShipment} />
                     </div>
-
-                    {/* Chain of Custody */}
-                    <div className="transition-all duration-300 ease-in-out">
-                      <ChainOfCustody
-                        shipment={selectedShipment}
-                        timeline={selectedShipment.chainOfCustody}
-                        onAddUpdate={() => {
-                          /* Add update handler */
-                        }}
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex items-center justify-center h-[400px]">
-                    {/* <LoadingScreen /> */}
-                    loading...
                   </div>
-                )}
+
+                  {/* Bottom Border */}
+                  <div className="h-px bg-neutral-600/50 w-full mt-4" />
+
+                  {/* Recommendations */}
+                  <div className="transition-all duration-300 ease-in-out">
+                    <Recommendations shipment={selectedShipment} />
+                  </div>
+
+                  {/* Chain of Custody */}
+                  <div className="transition-all duration-300 ease-in-out">
+                    <ChainOfCustody
+                      shipment={selectedShipment}
+                      timeline={selectedShipment.chainOfCustody}
+                      onAddUpdate={() => {/* Add update handler */}}
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

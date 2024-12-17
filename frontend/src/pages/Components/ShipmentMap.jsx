@@ -165,7 +165,7 @@ const ShipmentMap = ({ shipment }) => {
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="font-bold text-sm">Courier</div>
-            <div className="font-bold text-sm">WC</div>
+            <div className="text-sm">WC</div>
             <div className="text-xs">Jessica Tom</div>
             <div className="flex items-center gap-1 text-xs">
               <span>+1578-898-9176</span>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BsBell } from 'react-icons/bs';
+
 
 const TopBar = ({ 
   searchTerm, 
@@ -286,10 +286,14 @@ const TopBar = ({
       {/* Right side - Updated notifications and profile */}
       <div className="flex items-center gap-8 ml-4">
         <div className="relative">
-          <div className="absolute top-1 -right-6 bg-red-500 text-white text-[7px] rounded-full px-1.5 py-0.5 min-w-[25px] flex items-center justify-center">
+          <div className="absolute top-1 -right-5 bg-red-500 text-white text-[6px] rounded-full px-1.5 py-0.5 min-w-[20px] flex items-center justify-center">
             25
           </div>
-          <BsBell className="w-7 h-7 text-gray-700" />
+          <img
+            src="/bell.png"
+            alt="Notifications"
+            className="w-6 h-6"
+          />
         </div>
 
         <div className="text-[8px] text-neutral-600 flex flex-col items-start">

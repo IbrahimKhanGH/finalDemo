@@ -25,9 +25,6 @@ export const ShipmentsProvider = ({ children }) => {
       try {
         const data = await tiveApi.getShipments();
         setShipments(data);
-        if (data.length > 0) {
-          setSelectedShipment(data[0]); // Select the first shipment by default
-        }
       } catch (err) {
         console.error(err);
         setError("Failed to fetch shipments.");
