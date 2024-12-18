@@ -421,13 +421,13 @@ const Dashboard = () => {
               </div>
             ) : (
               <div className="h-[calc(100vh-120px)] relative overflow-hidden">
-                {/* <GlobalShipmentMap 
+                <GlobalShipmentMap 
                   shipments={filteredShipments}
                   onShipmentSelect={selectShipment}
                   filterType={filterType}
                   fromDate={fromDate}
                   toDate={toDate}
-                /> */}
+                />
               </div>
             )}
           </div>

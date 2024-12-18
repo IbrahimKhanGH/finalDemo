@@ -58,7 +58,7 @@ const Shipments = () => {
         />
 
         {/* Shipments List */}
-        <div className="p-4">
+        <div className="px-12 py-4">
           <div className="flex flex-col items-start rounded-none">
             <div className="flex flex-wrap gap-10 justify-between items-start self-stretch w-full max-md:max-w-full">
               <div className="text-2xl font-bold text-neutral-600 w-[274px]">
@@ -80,7 +80,7 @@ const Shipments = () => {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3.5 items-center mt-14 text-lg text-center text-neutral-600 max-md:mt-10">
+            <div className="flex flex-wrap gap-3.5 items-center mt-14 text-lg text-center text-neutral-600 max-md:mt-10 mb-12">
               <div
                 className={`self-stretch my-auto w-[198px] cursor-pointer ${activeTab === 'orders' ? 'font-bold border-b-4 border-neutral-600' : ''}`}
                 onClick={() => setActiveTab('orders')}
