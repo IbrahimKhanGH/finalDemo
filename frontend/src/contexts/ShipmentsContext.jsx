@@ -30,34 +30,43 @@ export const ShipmentsProvider = ({ children }) => {
         setError("Failed to fetch shipments.");
       } finally {
         setLoading(false);
-      } 
+      }
     };
 
     fetchShipments();
 
-    // Initialize WebSocket connection
-    const socket = io("http://localhost:5000"); // Update with your backend URL
+    // Initialize WebSocket connection using import.meta.env
+    const socket = io(import.meta.env.VITE_SOCKET_URL || "http://localhost:5000");
 
-    socket.on("connect", () => setSocketStatus("connected"));
-    socket.on("disconnect", () => setSocketStatus("disconnected"));
-    // frontend/src/contexts/ShipmentsContext.jsx
-    socket.on("sensor_update", (data) => {
-      console.log("Received sensor update:", data);
+    socket.on("connect", () => {
+      setSocketStatus("connected");
+      console.log("Connected to Socket.IO server.");
+    });
+
+    socket.on("disconnect", () => {
+      setSocketStatus("disconnected");
+      console.log("Disconnected from Socket.IO server.");
+    });
+
+    // Listen for device status updates
+    socket.on("device_status_update", (data) => {
+      console.log("Received device status update:", data);
+      const { deviceId, status } = data;
+
       setShipments((prevShipments) =>
-        prevShipments.map((shipment) =>
-          shipment.deviceIds.includes(data.deviceId)
-            ? {
-                ...shipment,
-                deviceStatus: {
-                  ...shipment.deviceStatus,
-                  batteryLevel: data.batteryPercent,
-                  humidity: data.humidity,
-                  temperature: data.temperature,
-                  lastUpdatedAt: new Date().toISOString(),
-                },
-              }
-            : shipment
-        )
+        prevShipments.map((shipment) => {
+          if (shipment.deviceIds.includes(deviceId)) {
+            return {
+              ...shipment,
+              deviceStatus: {
+                ...shipment.deviceStatus,
+                ...status,
+                lastUpdatedAt: new Date().toISOString(),
+              },
+            };
+          }
+          return shipment;
+        })
       );
     });
 
