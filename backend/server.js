@@ -208,8 +208,12 @@ app.post('/api/tive-webhook', restrictToTiveIPs, verifyTiveSignature, (req, res)
         const deviceUpdate = {
             deviceId: data.DeviceId,
             status: {
-                temperature: data.Temperature?.Celsius,
-                humidity: data.Humidity?.Percentage,
+                temperature: data.Temperature?.Celsius 
+                    ? Number(data.Temperature.Celsius).toFixed(1) // Format to 1 decimal place
+                    : null,
+                humidity: data.Humidity?.Percentage 
+                    ? Math.round(data.Humidity.Percentage) // Round to nearest whole number
+                    : null,
                 batteryPowerPercent: data.Battery?.Percentage,
                 lastUpdatedAt: data.EntryTimeUtc,
                 currentLocation: data.Location

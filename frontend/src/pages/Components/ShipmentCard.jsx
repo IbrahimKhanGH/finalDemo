@@ -3,6 +3,7 @@
 import React from "react";
 import { PhoneIcon } from "@heroicons/react/24/solid";
 import StatusBadge from './StatusBadge';
+import { formatters } from '../../utils/formatters';
 
 // Helper function to get battery color
 const getBatteryColor = (percentage) => {
@@ -216,6 +217,14 @@ const getStateAbbreviation = (state) => {
 };
 
 const ShipmentCard = ({ shipment, onSelect, isSelected }) => {
+  const handleClick = () => {
+    if (typeof onSelect === 'function') {
+      onSelect(shipment);
+    } else {
+      console.warn('onSelect prop is not a function');
+    }
+  };
+
   // Helper function to determine shipment status
   const getShipmentStatus = () => {
     if (!shipment) return { text: "Unknown", color: "gray" };
@@ -261,9 +270,15 @@ const ShipmentCard = ({ shipment, onSelect, isSelected }) => {
     getDeliveryStatus(),
   ];
 
+  const temperature = formatters.temperature.format(shipment.deviceStatus?.temperature);
+  const tempStatus = formatters.temperature.range.getStatus(shipment.deviceStatus?.temperature);
+  
+  const humidity = formatters.humidity.format(shipment.deviceStatus?.humidity);
+  const humidityStatus = formatters.humidity.range.getStatus(shipment.deviceStatus?.humidity);
+
   return (
     <div
-      onClick={() => onSelect(shipment)}
+      onClick={handleClick}
       className={`w-full flex flex-col px-2 py-1 rounded-xl border border-solid 
         ${
           isSelected

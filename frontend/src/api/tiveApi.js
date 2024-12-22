@@ -23,8 +23,12 @@ export const tiveApi = {
               mapped.deviceStatus = {
                 deviceId: mapped.deviceIds[0],
                 batteryLevel: deviceStatus.batteryPowerPercent,
-                humidity: deviceStatus.humidity,
-                temperature: deviceStatus.temperature,
+                humidity: deviceStatus.humidity 
+                  ? Math.round(deviceStatus.humidity)
+                  : null,
+                temperature: deviceStatus.temperature 
+                  ? Number(deviceStatus.temperature).toFixed(1)
+                  : null,
                 lastUpdatedAt: deviceStatus.lastUpdatedAt,
                 estimatedBatteryLife: deviceStatus.estimatedBatteryLifeMinutes
               };
@@ -136,4 +140,17 @@ export const tiveApi = {
       chainOfCustody: [],
     };
   },
+
+  // Add a utility function for formatting values
+  formatters: {
+    temperature: (value) => value ? `${Number(value).toFixed(1)}°C` : 'N/A',
+    humidity: (value) => value ? `${Math.round(value)}%` : 'N/A',
+    getRangeStatus: (value, { min, max }) => {
+      if (!value) return 'Unknown';
+      value = Number(value);
+      if (value < min) return 'Low';
+      if (value > max) return 'High';
+      return 'Normal';
+    }
+  }
 };

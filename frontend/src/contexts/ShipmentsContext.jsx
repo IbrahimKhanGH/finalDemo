@@ -20,6 +20,12 @@ export const ShipmentsProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const [socketStatus, setSocketStatus] = useState("disconnected");
 
+  // Add selectShipment function
+  const selectShipment = (shipment) => {
+    console.log("Selecting shipment:", shipment);
+    setSelectedShipment(shipment);
+  };
+
   useEffect(() => {
     const fetchShipments = async () => {
       try {
@@ -48,7 +54,7 @@ export const ShipmentsProvider = ({ children }) => {
       console.log("Disconnected from Socket.IO server.");
     });
 
-    // Listen for device status updates
+    // Listen for device_status_update events from the server
     socket.on("device_status_update", (data) => {
       console.log("Received device status update:", data);
       const { deviceId, status } = data;
@@ -60,8 +66,15 @@ export const ShipmentsProvider = ({ children }) => {
               ...shipment,
               deviceStatus: {
                 ...shipment.deviceStatus,
-                ...status,
-                lastUpdatedAt: new Date().toISOString(),
+                temperature: status.temperature 
+                  ? Number(status.temperature).toFixed(1)
+                  : null,
+                humidity: status.humidity 
+                  ? Math.round(status.humidity)
+                  : null,
+                batteryPowerPercent: status.batteryPowerPercent,
+                lastUpdatedAt: status.lastUpdatedAt,
+                currentLocation: status.currentLocation,
               },
             };
           }
@@ -75,21 +88,9 @@ export const ShipmentsProvider = ({ children }) => {
     };
   }, []);
 
-  const selectShipment = (shipment) => {
-    setSelectedShipment(shipment);
-  };
-
-  const value = {
-    shipments,
-    selectedShipment,
-    loading,
-    error,
-    selectShipment,
-    socketStatus,
-  };
-
+  // Include selectShipment in the context value
   return (
-    <ShipmentsContext.Provider value={value}>
+    <ShipmentsContext.Provider value={{ shipments, selectedShipment, selectShipment, loading, error, socketStatus }}>
       {children}
     </ShipmentsContext.Provider>
   );
